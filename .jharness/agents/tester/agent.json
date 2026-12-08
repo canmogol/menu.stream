@@ -1,0 +1,5 @@
+{
+  "description" : "Runs the backend (Go) and frontend (npm) tests and reports failures briefly; read-only, never edits code.",
+  "model" : "haiku",
+  "maxSteps" : 40
+}
