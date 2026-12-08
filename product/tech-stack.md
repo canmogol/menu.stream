@@ -22,11 +22,12 @@ Last updated: 2026-12-08
 
 | Component | Runs on | Job |
 | --- | --- | --- |
-| Reverse proxy | VM 1 | TLS, routing (`/api` to the API, everything else to the web app), static files; reads and caches artifacts from VM 2; snapshots on their own subdomain (D-016) |
+| Reverse proxy | VM 1 | Caddy (D-023): TLS, routing (`/api` to the API with the prefix stripped, D-026; everything else to the static web build, D-024), security headers; routes the snapshot subdomain to the API with a strict CSP; no artifact cache (D-025) |
 | Web app | VM 1 | The responsive UI |
-| API | VM 1 | Reached by the browser at `/api` on the same domain; search, accounts, favorites, ratings, admin, submit endpoint |
+| API | VM 1 | Reached by the browser at `/api` on the same domain; search, accounts, favorites, ratings, admin, submit endpoint; streams snapshots, files and thumbnails with a menu check per request (D-025) |
 | Database | VM 2 | Menus, metadata, users, ratings, favorites |
 | Storage | VM 2 | Snapshots, files, thumbnails on local disk behind a `Storage` interface; only the latest snapshot per URL (D-016) |
+| Storage service | VM 2 | Serves the `Storage` interface over HTTP on the private network to the API; the only process touching the storage folder (D-027) |
 | Ingest worker | VM 2 | Fetch (D-011), validate, extract, store, thumbnail |
 | Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015) |
 
