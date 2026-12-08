@@ -26,13 +26,18 @@ Last updated: 2026-12-08
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
 | D-014 | Geocoding: Nominatim behind a `Geocoder` interface, public instance with a cache first; first markets set | Accepted |
 | D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted |
-| D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted |
-| D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted |
+| D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025 |
+| D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted; amended by D-024 |
 | D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted |
 | D-019 | Six sorts defined with stable tie-breaks; plain average for the review sort; Latest is last updated; distance shown with Near me, used only in Most Relevant; cursor paging | Accepted |
 | D-020 | MIT license; public repository at github.com/canmogol/menu.stream; free project, no trademark | Accepted |
 | D-021 | Libraries: goquery for HTML, poppler tools for PDF, pure-Go images behind an `Imager` interface; Go `testing`, Vitest and Playwright for tests | Accepted |
 | D-022 | Quality and security checks in CI modeled on jharness.dev: linters and vulnerability scanners fail the build, Sonar, coverage and mutation tests are report only | Accepted |
+| D-023 | Caddy is the reverse proxy on VM 1: automatic TLS, routing, static files, security headers | Accepted |
+| D-024 | The web app is a Next.js static export served by Caddy; menu pages at `/menus/{id}` through a rewrite to one shell page | Accepted |
+| D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted |
+| D-026 | Caddy strips `/api`; API routes have no prefix; a public base path setting builds links | Accepted |
+| D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Accepted |
 
 ---
 
@@ -227,6 +232,8 @@ Last updated: 2026-12-08
 
 **Source.** User, 2026-12-08 ("acceptable, let's use an interface and VM2 disk"; owns `menu.stream` and can add subdomains; "start with the latest snapshot"; "mount an external storage to VM2").
 
+**Amended by D-025 (2026-12-08).** The API, not the proxy, serves snapshots, files and thumbnails; there is no proxy cache. Snapshots stay on their own subdomain with a strict CSP.
+
 ## D-017 — Next.js, English only, same-domain API
 
 **Decision.**
@@ -244,6 +251,8 @@ Last updated: 2026-12-08
 **Rejected.** Direct browser calls to the API with CORS: extra rules and third-party cookie problems. Several UI languages now: not needed yet.
 
 **Source.** User, 2026-12-08 ("Next.js is fine"; "not interested in search-engine visibility"; "English only for starters"; "same domain via proxy, i.e., /api").
+
+**Settled by D-024 (2026-12-08).** VM 1 serves a static export from Caddy; no Node container.
 
 ## D-018 — What a valid menu is, and how submission works
 
@@ -355,6 +364,86 @@ Last updated: 2026-12-08
 
 **Source.** Proposed by the agent from a read of jharness.dev's `.github/` and root `pom.xml` (not decisions D-135 and D-136, specs 102, 103 and 107, which I did not read); accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar is optional because the user did not answer that question; the placement in spec 001 plus a new CI spec was in the accepted proposal.
 
+## D-023 — Caddy as the reverse proxy
+
+**Decision.**
+- Caddy runs on VM 1 in Docker Compose and is the only service with published ports (`80`, `443`).
+- Jobs: TLS with automatic certificates for `menu.stream` and the snapshot subdomain (D-016); redirect from HTTP plus HSTS; routing (D-026); serving the static web build (D-024); security headers (CSP, `X-Content-Type-Options`, `Referrer-Policy`).
+- The API is reachable only on the internal Compose network.
+- The dev stack runs the same Caddy config, so routing is the same in development and production.
+
+**Why.** Built-in certificates and a short config; one process serves files and proxies.
+
+**Alternatives considered.** nginx: mature, with a built-in proxy cache, but needs certbot and a longer config; no proxy cache is needed because the API streams artifacts (D-025). Traefik: cannot serve static files, and its service discovery buys nothing for two fixed services.
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-08 ("Caddy is OK").
+
+## D-024 — Static export of the web app
+
+**Decision.**
+- `next build` with `output: "export"`. A multi-stage Dockerfile copies the output into the Caddy image; no Node process runs on VM 1. This settles the open point of D-017.
+- No Next.js middleware, API routes or image optimization (`images.unoptimized`); thumbnails are already resized (D-016).
+- Menu pages use the path `/menus/{id}`. The build has one shell page for it; Caddy rewrites `/menus/*` to that shell, and the page reads the id on the client.
+- Unknown paths get the exported 404 page.
+- Caching: hashed files under `/_next/static/` get `Cache-Control: public, max-age=31536000, immutable`; HTML gets `no-cache`.
+- Authorization stays in the Go API (constitution).
+- If server rendering is ever needed, a `web` container (`output: "standalone"`) replaces the static files behind the same routes.
+
+**Why.** No search-engine goal (D-017), so nothing needs server rendering; one container fewer on VM 1.
+
+**Rejected.** A Node container (`next start`) now: a runtime with no need. A query route (`/menu?id=123`): the user preferred path URLs.
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-08 ("I would prefer static exports"; "A path route, /menus/123 is OK").
+
+## D-025 — The API streams stored artifacts
+
+**Decision.**
+- The Go API serves snapshots, files and thumbnails through the `Storage` interface (D-016). Endpoint paths are fixed in the OpenAPI file (D-012), for example `/menus/{id}/snapshot`, `/menus/{id}/file` and `/menus/{id}/thumbnail`.
+- Every request checks the menu first: a hidden or removed menu gets 404 at once.
+- The API sets the headers from the stored metadata: `Content-Type`, `Content-Disposition` for PDFs and images, `X-Content-Type-Options: nosniff`, `ETag` and `Cache-Control`. Range and conditional requests go through `http.ServeContent`.
+- Snapshots are served only on the snapshot subdomain (D-016): Caddy routes it to the API's snapshot endpoint and adds a strict CSP with no scripts. The API never serves snapshot HTML on `menu.stream`.
+- The session cookie is host-only (no `Domain` attribute), so it is never sent to the snapshot subdomain.
+- Thumbnails are cached by browsers through `ETag` and `Cache-Control`; there is no proxy cache.
+- Later: rate limiting and throttling of these endpoints, in their own spec.
+- The API reaches the files on VM 2 through the internal storage service (D-027).
+
+**Why.** Access is checked on every request, so hiding a menu works at once; headers are set in one place; a later S3-compatible store stays invisible behind `Storage`.
+
+**Alternatives considered.** A read-only file server on VM 2 behind Caddy: faster and no Go code on the byte path, but no check per request, so a hidden menu stays reachable by its hash path.
+
+**Source.** Options by the agent; the user chose the API, 2026-12-08 ("Let's do B. The API streams the files. Later we can add rate-limiting/throttling").
+
+## D-026 — Caddy strips `/api`
+
+**Decision.**
+- Caddy routes `menu.stream/api/*` to the API with `handle_path`, which strips the prefix. API routes are `/search`, `/menus/{id}` and so on.
+- The OpenAPI `servers` URL is `/api` (D-012), so the generated client types keep the prefix.
+- The API builds links and `Location` headers from a public base path setting (for example `PUBLIC_BASE_PATH=/api`).
+- The session cookie sets `Path=/`.
+- The dev stack strips the prefix the same way (D-023).
+
+**Why.** The API's routes don't depend on where the proxy mounts it.
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-08 ("We can strip it").
+
+## D-027 — Internal storage service on VM 2
+
+**Decision.**
+- A small Go service on VM 2 (for example `api/cmd/storaged`, same Go module) is the only process that touches the storage folder.
+- It offers the `Storage` interface (D-016) over HTTP: `PUT`, `GET` (with range and `ETag`), `HEAD` and `DELETE` on `/objects/{hash}`.
+- The API on VM 1 uses a remote implementation of `Storage` that calls it; handlers don't know the files are on another machine.
+- It knows nothing about menus and has no access rules: the API checks the menu (D-025) before calling it.
+- It listens only on VM 2's private interface; the firewall allows only VM 1; Caddy never routes to it.
+- Calls between the VMs carry a shared token from an environment variable (or mTLS, chosen in the spec).
+- The ingest worker on VM 2 uses either the local `Storage` implementation or this service; the storage spec decides.
+- It runs in VM 2's Docker Compose with a health check.
+
+**Why.** The `Storage` interface stays the only way to the files, so a later S3-compatible store replaces the remote implementation; all access rules stay in the API on VM 1; VM 2 stays off the public path; D-009 is unchanged.
+
+**Alternatives considered.** NFS mount of the storage folder on VM 1: no new code, but mounts hang when the network drops and add a protocol to secure. Artifact endpoints of the API on VM 2, routed by Caddy: no extra hop, but splits the API and its access checks across two VMs and changes D-009.
+
+**Source.** Options by the agent; the user chose the internal storage service, 2026-12-08 ("A. Internal storage service").
+
 ---
 
 ## Questions and answers
@@ -379,9 +468,10 @@ Last updated: 2026-12-08
 | Q16 | Public or private repo; business or free; which license; trademark? | Public repo at github.com/canmogol/menu.stream; free project; MIT; no trademark | License and what may be committed | D-020 |
 | Q17 | Which libraries for HTML, PDF, images and tests? | Accepted the proposals: goquery, poppler tools, pure-Go images behind an interface, Go testing, Vitest, Playwright | Fills the open rows of the tech stack | D-021 |
 | Q18 | Which static analysis and CVE checks, as in jharness.dev; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
+| Q19 | Which reverse proxy; static export or a Node container; how are stored files served; strip `/api`? | Caddy; static export with `/menus/{id}` paths; the API streams the files, rate limiting later; strip `/api`; an internal storage service on VM 2 | Serving on VM 1 and access checks for artifacts | D-023, D-024, D-025, D-026, D-027 |
 
 ---
 
 ## Open items to settle before implementation
 
-None. D-001 to D-022 are all Accepted. New questions get a new `D-NNN` with status Open or Proposed.
+None. D-001 to D-027 are all Accepted. New questions get a new `D-NNN` with status Open or Proposed.
