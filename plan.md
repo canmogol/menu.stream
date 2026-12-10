@@ -3,7 +3,7 @@
 How menu.stream gets built: architecture, modules, phases with exit gates, the testing approach and the spec-driven workflow for each feature.
 Product scope lives in `product/mission.md`, feature order in `product/roadmap.md`, technology in `product/tech-stack.md`, and the reasons behind each choice in `product/decisions.md`.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ---
 
@@ -54,7 +54,12 @@ Folder names are a proposal; the Phase 0 spec fixes them.
 | --- | --- |
 | Menu | id, source url, kind (html, pdf, image), name, cuisine, price category, location text, latitude, longitude, snapshot or file ref, thumbnail ref, featured, hidden, created, updated |
 | Menu item | menu id, name, price |
-| User | id, Google subject, email, name, role (member, admin) |
+| User | id, Google subject, email, name |
+| Admin | user id, granted by, granted at (D-031); actions in `admin_actions` |
+| Session | token hash, user id, created, last seen, expiry (D-032) |
+| Job | id, user id, url, status, attempts, lease, next try, refusal code (D-033) |
+| Blocked URL | url, reason, admin user id, created (D-030) |
+| Report | user id, menu id, reason, created, unique per user and menu; only if the Phase 4 spec keeps reports (D-036) |
 | Favorite | user id, menu id |
 | Rating | user id, menu id, stars 1–5, unique per user and menu |
 

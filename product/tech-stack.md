@@ -1,9 +1,9 @@
 # menu.stream — Tech Stack
 
-Machines (D-009, D-015): VM 1 and VM 2 with 8 Intel CPUs, 24 GB RAM and 100 GB disk each; a Mac mini M1 with 16 GB for the model. Languages are decided (D-008); everything marked Proposed or Open needs the user's OK or its own decision. First markets (D-014): Turkey, EU, US and Canada, Australia, then Far East Asia.
+Machines (D-009, D-015): VM 1 and VM 2 with 8 Intel CPUs, 24 GB RAM and 100 GB disk each; a Mac mini M1 with 16 GB for the model. Languages are decided (D-008); everything marked Proposed or Open needs the user's OK or its own decision. First markets (D-014, D-028): Turkey, EU, US and Canada, Australia; Asian languages are out of scope for now.
 Reasons are in `decisions.md`.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ## Core
 
@@ -11,11 +11,11 @@ Last updated: 2026-12-08
 | --- | --- | --- | --- |
 | Web app | TypeScript, Next.js | Accepted (D-008, D-017) | Responsive from 360 px; English only in v0.1; no search-engine goal, so client rendering is fine |
 | Backend | Go | Accepted (D-008) | One API service and worker processes |
-| Database | PostgreSQL | Accepted (D-013) | Full-text search; distance by coordinates |
+| Database | PostgreSQL | Accepted (D-013, D-028, D-033) | Full-text search with the `simple` config, `unaccent` and `pg_trgm`; distance by coordinates; also the job queue and sessions |
 | API contract | OpenAPI | Accepted (D-012) | Generated TypeScript types |
 | License | MIT; public repository | Accepted (D-020) | Never commit secrets; the repo holds only `.env.example` templates |
 | Deployment | Docker Compose on two VMs | Accepted (D-009) | See the layout below |
-| Sign-in | Google (OAuth / OpenID Connect) | Accepted (D-004) | Server-side session; other providers later |
+| Sign-in | Google (OAuth / OpenID Connect) | Accepted (D-004) | Opaque session token in PostgreSQL, `__Host-session` cookie, Origin check (D-032); admins in an `admins` table (D-031); other providers later |
 | Extraction model | Any OpenAI-compatible server | Accepted (D-003, D-015) | Mac mini M1 16 GB; hosted API for development; model chosen by test in the ingest spec; first candidate Qwen2.5-VL-7B (4-bit), also Gemma 3 12B; server llama.cpp `llama-server` first (D-015, not binding) |
 
 ## Components
@@ -27,9 +27,15 @@ Last updated: 2026-12-08
 | API | VM 1 | Reached by the browser at `/api` on the same domain; search, accounts, favorites, ratings, admin, submit endpoint; streams snapshots, files and thumbnails with a menu check per request (D-025) |
 | Database | VM 2 | Menus, metadata, users, ratings, favorites |
 | Storage | VM 2 | Snapshots, files, thumbnails on local disk behind a `Storage` interface; only the latest snapshot per URL (D-016) |
-| Storage service | VM 2 | Serves the `Storage` interface over HTTP on the private network to the API; the only process touching the storage folder (D-027) |
+| Storage service | VM 2 | Serves the `Storage` interface over HTTP to the API on VM 1 over Tailscale (D-027, D-034); the only process touching the storage folder (D-027) |
 | Ingest worker | VM 2 | Fetch (D-011), validate, extract, store, thumbnail |
-| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015) |
+| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015); reached by VM 2 over Tailscale (D-034) |
+
+## External services
+
+| Service | Used by | Job |
+| --- | --- | --- |
+| Grafana Cloud (free tier, EU region) | Grafana Alloy agents on VM 1 and VM 2 | Logs, metrics, synthetic checks and alerts (D-037) |
 
 ## Ingest pipeline (from the diagram)
 
@@ -63,7 +69,7 @@ Last updated: 2026-12-08
 | Build rules | `go mod verify`, tidy diff check | `npm ci`, `engines` |
 | Coverage | `go test -cover` | Vitest coverage |
 
-Gates: all of the above fail the build (vulnerabilities at high or critical), except coverage, mutation tests and Sonar, which are report only. CI: `ci`, `codeql`, `nightly` (Go fuzzing), `release` (Docker images to GHCR), and Dependabot for `gomod`, `npm`, `github-actions` and `docker`.
+Gates: all of the above fail the build (vulnerabilities at high or critical), except coverage and mutation tests, which are report only. SonarQube Cloud is required and runs on every push and pull request; its quality gate is reported and does not fail the build (D-022). CI: `ci`, `codeql`, `nightly` (Go fuzzing), `release` (Docker images to GHCR), and Dependabot for `gomod`, `npm`, `github-actions` and `docker`.
 
 ## Default limits (starting values, configurable)
 
@@ -80,5 +86,10 @@ Gates: all of the above fail the build (vulnerabilities at high or critical), ex
 | Minimum image side | 400 px |
 | Submissions per user per day | 20 |
 | Concurrent jobs per user | 3 |
+| Job give-up when the model host is down | 48 hours (D-033) |
+| Refetch guard for the same URL | 1 hour (D-035) |
+| Search rate limit | 60 per minute per IP (D-036) |
+| Session lifetime | 14 days idle, 60 days absolute (D-032) |
+| Log retention | 14 days (D-029, D-037) |
 | Disk budget | About 25 GB for 100k menus on VM 2's 100 GB disk |
 | Price category thresholds | Per currency, in configuration (D-015) |
