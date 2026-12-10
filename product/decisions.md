@@ -13,7 +13,7 @@ Last updated: 2026-12-10
 | --- | --- | --- |
 | D-001 | Responsive web app first; a mobile app may be built from it later | Accepted |
 | D-002 | A menu QR is assumed to hold a URL; QR upload is after v0.1 | Accepted |
-| D-003 | Extraction models are used only through an OpenAI-compatible API; a local model is the target, a hosted one for development | Accepted; amended by D-015 |
+| D-003 | Extraction models are used only through an OpenAI-compatible API; a local model is the target, a hosted one for development | Accepted; amended by D-015, D-039 |
 | D-004 | Search is anonymous; every other function needs a Google sign-in | Accepted |
 | D-005 | Ratings are 1–5 stars from members; "Avg. Customer Review" is their average; "Featured" is set by an administrator | Accepted |
 | D-006 | Location: browser geolocation on user action, else text entered by the user | Accepted |
@@ -25,7 +25,7 @@ Last updated: 2026-12-10
 | D-012 | Web and API share an OpenAPI contract kept in the repo | Accepted |
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
 | D-014 | Geocoding: Nominatim behind a `Geocoder` interface, public instance with a cache first; first markets set | Accepted; amended by D-028 |
-| D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted; amended by D-028 |
+| D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted; amended by D-028, D-039 |
 | D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025 |
 | D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted; amended by D-024 |
 | D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted; amended by D-030, D-033 |
@@ -39,16 +39,17 @@ Last updated: 2026-12-10
 | D-026 | Caddy strips `/api`; API routes have no prefix; a public base path setting builds links | Accepted |
 | D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Accepted; amended by D-034 |
 | D-028 | Search across languages: `simple` full-text config, accent and case folding, trigram matching; Asian languages out of scope for now | Accepted |
-| D-029 | Personal data: minimal Google data, account deletion in v0.1, privacy page with `contact@menu.stream`, 14-day logs | Accepted |
+| D-029 | Personal data: minimal Google data, account deletion in v0.1, privacy page with `contact@menu.stream`, 14-day logs | Accepted; amended by D-039 |
 | D-030 | Third-party content: bot User-Agent, robots.txt, takedown with blocklist, no search-engine indexing of snapshots | Accepted |
 | D-031 | Administrators are rows in an `admins` table, granted by the operator by hand; admin actions audited | Accepted |
 | D-032 | Sessions: opaque token in PostgreSQL, host-only cookie, Origin check against CSRF, OAuth with PKCE | Accepted |
-| D-033 | Job queue in PostgreSQL with leases, backoff and a 48 h give-up | Accepted |
+| D-033 | Job queue in PostgreSQL with leases, backoff and a 48 h give-up | Accepted; amended by D-039 |
 | D-034 | The VMs and the Mac mini share one Tailscale network, with ACLs; VM 1 reaches VM 2 on its Tailscale address; health probe and circuit breaker | Accepted |
 | D-035 | No automatic freshness checks in v0.1; resubmit to refresh; a 1 hour refetch guard | Accepted |
 | D-036 | Rate limits in the API for anonymous and signed-in traffic; member reports possible, settled in Phase 4 | Accepted |
-| D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted |
+| D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted; amended by D-039 |
 | D-038 | Cuisine is a fixed English list that the model picks from | Accepted |
+| D-039 | Claude as a paid fallback when the Mac mini has been down for 1 hour: Haiku first, Sonnet on failed validation; $20 per month cap; off by default; built in Phase 5 | Accepted |
 
 ---
 
@@ -79,6 +80,8 @@ Last updated: 2026-12-10
 **Amended by D-015.** The local model runs on a Mac mini, not on a VM; development and the gate check may use a hosted compatible API.
 
 **Source.** User, 2026-12-08 ("a local model hosted on one of our VMs … openai api supporting").
+
+**Amended by D-039 (2026-12-11).** Anthropic's Messages API (Claude Haiku, then Sonnet) is allowed as a paid fallback when the Mac mini is down, behind a `ModelProvider` interface; the OpenAI-compatible local model stays the normal path.
 
 ## D-004 — Anonymous search, Google sign-in for the rest
 
@@ -227,6 +230,8 @@ Last updated: 2026-12-10
 **Source.** User, 2026-12-08 ("remote MacMini M1 16GB to run the model … VMs are the same: 8 intel CPUs, 24GB ram, 100GB disk"; hosted API for development acceptable; postpone the headless browser; compute the price category).
 
 **Amended by D-028 (2026-12-10).** The ingest test set covers Turkish, other EU languages and English; Far East scripts are dropped for now.
+
+**Amended by D-039 (2026-12-11).** When the Mac mini has been down for 1 hour, a job may be extracted by Claude within a $20 monthly cap, with the same schema and validation; each menu records which model extracted it.
 
 ## D-016 — Storage on VM 2's disk
 
@@ -499,6 +504,8 @@ Last updated: 2026-12-10
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Let's move account deletion into v0.1"; minimal data "is OK"; "No lawyer needed. contact[at]menu.stream").
 
+**Amended by D-039 (2026-12-11).** When the Claude fallback is on, the content of a submitted page, PDF or image may be sent to Anthropic for extraction; the privacy page names Anthropic as a processor for this. No user data is sent.
+
 ## D-030 — Third-party content
 
 **Decision.**
@@ -560,6 +567,8 @@ Last updated: 2026-12-10
 **Rejected.** Redis or NATS (another service to run and back up). Retrying forever (a silent dead end for the user).
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Yes" to PostgreSQL; "Make it 48 hours"; pending jobs counting toward the limit "is acceptable").
+
+**Amended by D-039 (2026-12-11).** A job that has waited 1 hour for the model may go to the Claude fallback within its budget; when the budget is spent, jobs wait for the Mac mini as before and the 48-hour give-up still applies.
 
 ## D-034 — The link to the Mac mini
 
@@ -623,6 +632,8 @@ Last updated: 2026-12-10
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will use the Grafana Cloud free tier"; "We can use Grafana Cloud's EU regions". Alloy, synthetic monitoring and the alert list are the agent's design within it).
 
+**Amended by D-039 (2026-12-11).** Metrics for fallback calls and spend; alerts at 80% of the monthly cap and when a cap is hit.
+
 ## D-038 — Cuisine vocabulary
 
 **Decision.**
@@ -636,6 +647,27 @@ Last updated: 2026-12-10
 **Rejected.** Free-text cuisines (an unusable filter). Learning the list from the data (unstable and hard to test).
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Fixed list").
+
+## D-039 — Claude as a paid fallback for the model host
+
+**Decision.**
+- **The Mac mini stays the model.** In normal operation every extraction runs on the Mac mini (D-015). Claude, through Anthropic's API, is used only during a long outage of the Mac mini.
+- **When.** A job that needs the model and has been pending for 1 hour (configurable) while the circuit breaker is open (D-034) may be sent to Claude. Short outages and model restarts never use it. Jobs that wait go oldest first, as in D-033.
+- **Models.** Claude Haiku first. When Haiku's output fails validation (the schema of D-015, the checks of D-018, the cuisine list of D-038), the job is retried once with Claude Sonnet. Output that fails on Sonnet too is refused, as it would be from the local model. Opus is not used. The exact model versions are configuration.
+- **Budget.** A cap of $20 per month and $2 per day (both configurable). The worker records each call's input and output tokens and its cost (from the token counts the API returns and the prices in configuration) in a `model_usage` table in PostgreSQL, and checks the spend before each call, so a cap is passed by at most one call. When a cap is reached, jobs wait for the Mac mini as before (D-033), and the 48-hour give-up still applies.
+- **Off by default.** The operator turns it on in VM 2's configuration; the Anthropic API key lives in the env file (Article VII). Without a key the fallback does not exist.
+- **Same contract.** Claude gets the same prompt and the same JSON schema, and its output goes through the same validation. Each menu records the provider and model that extracted it, so quality can be compared and menus re-extracted later.
+- **Provider interface.** The worker calls models through a `ModelProvider` interface with two implementations: OpenAI-compatible (the Mac mini, D-003) and Anthropic's Messages API. Model calls stay one at a time (D-015).
+- **Privacy.** The page text, PDF or image of a fallback job is sent to Anthropic; no user data is. The privacy page names Anthropic as a processor for this (D-029).
+- **Monitoring.** Fallback calls and spend are metrics; alerts at 80% of the monthly cap and when a cap is hit (D-037).
+- **Cost check before go-live.** The ingest test set (D-015) is run through Haiku and Sonnet to measure the cost per menu, and the prices in configuration are checked against Anthropic's current pricing.
+- **When it's built.** Phase 5, with deployment.
+
+**Why.** Long Mac mini outages (a power cut, a broken model install) would otherwise hold every submission for up to 48 hours. A time trigger and hard caps keep the cost small and predictable on a small budget, and Haiku first keeps most calls on the cheapest model.
+
+**Rejected.** Opus (several times the cost for little gain on structured extraction). Sonnet only (more cost per menu than needed). Using Claude on any model error (blips and restarts would cost money). No fallback (long outages leave members waiting).
+
+**Source.** Proposed by the user (a Claude fallback, preferring the Mac mini for budget); details proposed by the agent; accepted by the user, 2026-12-11 ("20$"; "1 Hour"; "Haiku first, with Sonnet when Haiku's output fails validation"; "This might be in P5 with deployment"). The $2 daily cap and the 80% alert are the agent's starting values.
 
 ---
 
@@ -674,9 +706,10 @@ Last updated: 2026-12-10
 | Q29 | Logs, health, uptime, staging? | Grafana Cloud free tier, EU region | Operations | D-037 |
 | Q30 | Cuisine as a fixed list? | Fixed list | Cuisine filter | D-038 |
 | Q31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
+| Q32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
 
 ---
 
 ## Open items to settle before implementation
 
-None. D-001 to D-038 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.
+None. D-001 to D-039 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.

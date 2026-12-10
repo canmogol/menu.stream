@@ -3,7 +3,7 @@
 Features in build order. Each phase ends with a gate it must pass before the next starts. No dates are set yet.
 How each feature is specified is in `../plan.md`; why each choice was made is in `decisions.md`.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ---
 
@@ -64,6 +64,7 @@ Last updated: 2026-12-10
 
 - [ ] Compose files and env templates for the web VM and the data and workers VM (D-009)
 - [ ] Model host setup on the Mac mini, Tailscale network for both VMs and the Mac mini, API key (D-015, D-034)
+- [ ] Claude fallback, off by default: after 1 hour of Mac mini outage, Haiku then Sonnet on failed validation, $20 monthly and $2 daily caps tracked in `model_usage`, spend alerts; cost per menu measured on the ingest test set (D-039)
 - [ ] TLS and reverse proxy
 - [ ] Structured logs; Grafana Cloud (free tier) logs, metrics, synthetic checks on `/readyz` and alerts (D-037)
 - [ ] Backup and restore of the database and stored files to the external volume on VM 2, tested (D-016)

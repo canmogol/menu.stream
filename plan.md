@@ -3,7 +3,7 @@
 How menu.stream gets built: architecture, modules, phases with exit gates, the testing approach and the spec-driven workflow for each feature.
 Product scope lives in `product/mission.md`, feature order in `product/roadmap.md`, technology in `product/tech-stack.md`, and the reasons behind each choice in `product/decisions.md`.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ---
 
@@ -23,10 +23,11 @@ Browser (responsive web app, TypeScript)
 │  Storage (snapshots, files, thumbnails)                       │
 │  Ingest worker: Fetch ► Validate ► Extract ► Store ► Thumbnail│
 │  Model calls ──► Mac mini M1 (OpenAI-compatible, D-015)       │
+│  Fallback ───► Claude, Anthropic API (paid, capped, D-039)    │
 └───────────────────────────────────────────────────────────────┘
 ```
 
-Machines: VM 1, VM 2 and a remote Mac mini (the model server, D-015); the Mac mini is outside Compose.
+Machines: VM 1, VM 2 and a remote Mac mini (the model server, D-015); the Mac mini is outside Compose. Claude through Anthropic's API is an optional paid fallback when the Mac mini is down (D-039).
 
 Flows (from the diagram):
 1. **Submit.** The client sends menu data (url + client). Validate checks that it is a valid menu. Extract reads HTML (single or multi page), PDF or image. Store keeps the snapshot or file and the thumbnail, and inserts or updates the metadata in the database. The submit call is asynchronous (job id; status `pending`, `processed` or `refused`, D-018). When processed, the client gets "menu link processed": menu url, snapshot and thumbnail data. Processed menus go live automatically.
@@ -52,7 +53,7 @@ Folder names are a proposal; the Phase 0 spec fixes them.
 
 | Entity | Main fields |
 | --- | --- |
-| Menu | id, source url, kind (html, pdf, image), name, cuisine, price category, location text, latitude, longitude, snapshot or file ref, thumbnail ref, featured, hidden, created, updated |
+| Menu | id, source url, kind (html, pdf, image), name, cuisine, price category, location text, latitude, longitude, snapshot or file ref, thumbnail ref, extracted by (provider and model, D-039), featured, hidden, created, updated |
 | Menu item | menu id, name, price |
 | User | id, Google subject, email, name |
 | Admin | user id, granted by, granted at (D-031); actions in `admin_actions` |
@@ -62,6 +63,7 @@ Folder names are a proposal; the Phase 0 spec fixes them.
 | Report | user id, menu id, reason, created, unique per user and menu; only if the Phase 4 spec keeps reports (D-036) |
 | Favorite | user id, menu id |
 | Rating | user id, menu id, stars 1–5, unique per user and menu |
+| Model usage | job id, provider, model, input tokens, output tokens, cost, created; for the fallback budget (D-039) |
 
 The ingest spec and the search spec finalize this.
 
@@ -74,7 +76,7 @@ The ingest spec and the search spec finalize this.
 | P2 Search and browse | Search, filters, sorts, Near me, cards, menu page | Anonymous search on phone and desktop; first page under 1 s |
 | P3 Accounts | Google sign-in, submit form, favorites, ratings | Writes refused without a session; review sort works |
 | P4 Administration | Admin role, featured, hide | Only admins can feature or hide |
-| P5 Deploy | Two-VM compose, TLS, logs, backups, guide | Two empty VMs set up from the README; restore shown |
+| P5 Deploy | Two-VM compose, TLS, logs, backups, Claude fallback (D-039), guide | Two empty VMs set up from the README; restore shown |
 
 ## 5. Testing approach
 

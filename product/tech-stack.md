@@ -3,7 +3,7 @@
 Machines (D-009, D-015): VM 1 and VM 2 with 8 Intel CPUs, 24 GB RAM and 100 GB disk each; a Mac mini M1 with 16 GB for the model. Languages are decided (D-008); everything marked Proposed or Open needs the user's OK or its own decision. First markets (D-014, D-028): Turkey, EU, US and Canada, Australia; Asian languages are out of scope for now.
 Reasons are in `decisions.md`.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Core
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-10
 | License | MIT; public repository | Accepted (D-020) | Never commit secrets; the repo holds only `.env.example` templates |
 | Deployment | Docker Compose on two VMs | Accepted (D-009) | See the layout below |
 | Sign-in | Google (OAuth / OpenID Connect) | Accepted (D-004) | Opaque session token in PostgreSQL, `__Host-session` cookie, Origin check (D-032); admins in an `admins` table (D-031); other providers later |
-| Extraction model | Any OpenAI-compatible server | Accepted (D-003, D-015) | Mac mini M1 16 GB; hosted API for development; model chosen by test in the ingest spec; first candidate Qwen2.5-VL-7B (4-bit), also Gemma 3 12B; server llama.cpp `llama-server` first (D-015, not binding) |
+| Extraction model | Any OpenAI-compatible server | Accepted (D-003, D-015) | Mac mini M1 16 GB; hosted API for development; model chosen by test in the ingest spec; first candidate Qwen2.5-VL-7B (4-bit), also Gemma 3 12B; server llama.cpp `llama-server` first (D-015, not binding); paid fallback: Claude Haiku, then Sonnet, through Anthropic's API when the Mac mini is down (D-039) |
 
 ## Components
 
@@ -36,6 +36,7 @@ Last updated: 2026-12-10
 | Service | Used by | Job |
 | --- | --- | --- |
 | Grafana Cloud (free tier, EU region) | Grafana Alloy agents on VM 1 and VM 2 | Logs, metrics, synthetic checks and alerts (D-037) |
+| Anthropic API (Claude Haiku, Sonnet) | Ingest worker on VM 2 | Paid extraction fallback when the Mac mini has been down for 1 hour; off by default; capped spend (D-039) |
 
 ## Ingest pipeline (from the diagram)
 
@@ -87,6 +88,8 @@ Gates: all of the above fail the build (vulnerabilities at high or critical), ex
 | Submissions per user per day | 20 |
 | Concurrent jobs per user | 3 |
 | Job give-up when the model host is down | 48 hours (D-033) |
+| Claude fallback after the model host is down | 1 hour (D-039) |
+| Claude fallback budget | $20 per month, $2 per day (D-039) |
 | Refetch guard for the same URL | 1 hour (D-035) |
 | Search rate limit | 60 per minute per IP (D-036) |
 | Session lifetime | 14 days idle, 60 days absolute (D-032) |
