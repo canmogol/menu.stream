@@ -27,9 +27,9 @@ Last updated: 2026-12-10
 | API | VM 1 | Reached by the browser at `/api` on the same domain; search, accounts, favorites, ratings, admin, submit endpoint; streams snapshots, files and thumbnails with a menu check per request (D-025) |
 | Database | VM 2 | Menus, metadata, users, ratings, favorites |
 | Storage | VM 2 | Snapshots, files, thumbnails on local disk behind a `Storage` interface; only the latest snapshot per URL (D-016) |
-| Storage service | VM 2 | Serves the `Storage` interface over HTTP on the private network to the API; the only process touching the storage folder (D-027) |
+| Storage service | VM 2 | Serves the `Storage` interface over HTTP to the API on VM 1 over Tailscale (D-027, D-034); the only process touching the storage folder (D-027) |
 | Ingest worker | VM 2 | Fetch (D-011), validate, extract, store, thumbnail |
-| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015); reached by VM 2 over Tailscale; VM 1 reaches VM 2 on the datacenter private network (D-034) |
+| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015); reached by VM 2 over Tailscale (D-034) |
 
 ## External services
 

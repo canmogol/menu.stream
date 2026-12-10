@@ -44,7 +44,7 @@ Last updated: 2026-12-10
 | D-031 | Administrators are rows in an `admins` table, granted by the operator by hand; admin actions audited | Accepted |
 | D-032 | Sessions: opaque token in PostgreSQL, host-only cookie, Origin check against CSRF, OAuth with PKCE | Accepted |
 | D-033 | Job queue in PostgreSQL with leases, backoff and a 48 h give-up | Accepted |
-| D-034 | The Mac mini is reached over Tailscale; VM 1 to VM 2 stays on the datacenter private network; health probe and circuit breaker | Accepted |
+| D-034 | The VMs and the Mac mini share one Tailscale network, with ACLs; VM 1 reaches VM 2 on its Tailscale address; health probe and circuit breaker | Accepted |
 | D-035 | No automatic freshness checks in v0.1; resubmit to refresh; a 1 hour refetch guard | Accepted |
 | D-036 | Rate limits in the API for anonymous and signed-in traffic; member reports possible, settled in Phase 4 | Accepted |
 | D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted |
@@ -464,7 +464,7 @@ Last updated: 2026-12-10
 
 **Source.** Options by the agent; the user chose the internal storage service, 2026-12-08 ("A. Internal storage service").
 
-**Amended by D-034 (2026-12-10).** The private network between the VMs is the datacenter's own network, not Tailscale, so the traffic never leaves the datacenter. The shared token stays as a second layer; mTLS is still the spec's choice.
+**Amended by D-034 (2026-12-10).** The private network between the VMs is Tailscale: the port the storage service publishes for VM 1 binds only to VM 2's Tailscale address, and Tailscale ACLs allow only VM 1; the ingest worker on VM 2 can reach it over the local Docker network. The shared token stays as a second layer; mTLS is still the spec's choice.
 
 ## D-028 — Search across languages
 
@@ -565,7 +565,7 @@ Last updated: 2026-12-10
 
 **Decision.**
 - **Network.** VM 1, VM 2 and the Mac mini are on one Tailscale network (tailnet). VM 2's workers call the model server over HTTP(S) on its Tailscale address. The model server binds only to the Tailscale interface and still requires its API key (D-015). Other access to the Mac mini is added through Tailscale ACLs when needed.
-- **VM 1 to VM 2.** Both VMs are in the same datacenter and region and are also on the tailnet, but the API reaches PostgreSQL and the storage service (D-027) on VM 2's datacenter private address, not its Tailscale address. Tailscale can fall back to a relay (DERP) outside the datacenter when a direct path fails, and this traffic must never leave the datacenter or take an extra hop. VM 2's firewall allows only VM 1 on those ports. The tailnet is used for the Mac mini and for operator access.
+- **VM 1 to VM 2.** Both VMs are in the same datacenter and region and on the tailnet. The API reaches PostgreSQL and the storage service (D-027) on VM 2's Tailscale address; the ports they publish for VM 1 bind only to VM 2's Tailscale interface, and Tailscale ACLs allow only VM 1 on them. The ingest worker on VM 2 reaches both over the local Docker network. Tailscale normally connects the two VMs directly inside the datacenter; if it falls back to a relay (DERP), the extra hop is accepted.
 - **ACLs.** Only VM 2 may reach the model server's port; VM 1 has no need for it.
 - **Health.** The ingest worker probes the model server every 30 seconds (the models endpoint).
 - **Circuit breaker.** After 3 failed probes or calls the worker stops claiming jobs that need the model for 60 seconds, doubling up to 5 minutes, until a probe succeeds (D-033). Jobs that need no model call are not held back.
@@ -576,7 +576,7 @@ Last updated: 2026-12-10
 
 **Rejected.** Exposing the model server publicly behind its API key (a public attack surface). A hand-run WireGuard tunnel (proposed first; Tailscale does the same with less setup).
 
-**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will have Tailscale. VMs and Mac Mini will be on the same Tailscale, and VMs will be able to send HTTP(s) request to Mac Mini"; circuit breaker "Fine"; for VM 1 to VM 2, "it shouldn't add extra network hops, the connection between VM1 and VM2 should not go outside of the datacenter/region". The ACL rule and keeping VM-to-VM traffic off Tailscale are the agent's reading of that).
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will have Tailscale. VMs and Mac Mini will be on the same Tailscale, and VMs will be able to send HTTP(s) request to Mac Mini"; circuit breaker "Fine"; for VM 1 to VM 2, "they can use their Tailscale addresses if that simplifies things" and "I'm ok with Tailscale routing the traffic through its relay servers. It is not a must." The ACL rules are the agent's addition).
 
 ## D-035 — Menu freshness
 
@@ -668,7 +668,7 @@ Last updated: 2026-12-10
 | Q23 | How does someone become an administrator? | A database table; audit table OK | Admin role | D-031 |
 | Q24 | Session storage, cookie, lifetime and CSRF? | OK as proposed | Sign-in security | D-032 |
 | Q25 | Queue in PostgreSQL; when does a pending job give up? | Yes; after 48 hours | Ingest reliability | D-033 |
-| Q26 | How is the Mac mini reached? | Tailscale for the VMs and the Mac mini; circuit breaker fine; VM 1 to VM 2 traffic stays inside the datacenter | Private network to the model | D-034 |
+| Q26 | How is the Mac mini reached? | Tailscale for the VMs and the Mac mini; circuit breaker fine; VM 1 to VM 2 over Tailscale, a relay is acceptable | Private network to the model | D-034 |
 | Q27 | Automatic freshness checks? | 1-hour refetch guard; dead-link checks later | Model load and staleness | D-035 |
 | Q28 | Rate limits; member reports? | Limits fine; reports possible | Abuse protection | D-036 |
 | Q29 | Logs, health, uptime, staging? | Grafana Cloud free tier, EU region | Operations | D-037 |
