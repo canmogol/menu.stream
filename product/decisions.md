@@ -3,7 +3,7 @@
 Decision log for menu.stream. Each entry records what was decided, why, and what was rejected.
 Status values: **Accepted** (settled), **Proposed** (recommended, not yet confirmed), **Open** (needs an answer before the related work starts).
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ---
 
@@ -24,20 +24,31 @@ Last updated: 2026-12-08
 | D-011 | Submitted URLs are untrusted and fetched through one hardened fetcher | Accepted |
 | D-012 | Web and API share an OpenAPI contract kept in the repo | Accepted |
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
-| D-014 | Geocoding: Nominatim behind a `Geocoder` interface, public instance with a cache first; first markets set | Accepted |
-| D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted |
+| D-014 | Geocoding: Nominatim behind a `Geocoder` interface, public instance with a cache first; first markets set | Accepted; amended by D-028 |
+| D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted; amended by D-028 |
 | D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025 |
 | D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted; amended by D-024 |
-| D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted |
+| D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted; amended by D-030, D-033 |
 | D-019 | Six sorts defined with stable tie-breaks; plain average for the review sort; Latest is last updated; distance shown with Near me, used only in Most Relevant; cursor paging | Accepted |
 | D-020 | MIT license; public repository at github.com/canmogol/menu.stream; free project, no trademark | Accepted |
 | D-021 | Libraries: goquery for HTML, poppler tools for PDF, pure-Go images behind an `Imager` interface; Go `testing`, Vitest and Playwright for tests | Accepted |
-| D-022 | Quality and security checks in CI modeled on jharness.dev: linters and vulnerability scanners fail the build, Sonar, coverage and mutation tests are report only | Accepted |
+| D-022 | Quality and security checks in CI modeled on jharness.dev: linters and vulnerability scanners fail the build; SonarQube Cloud is required and runs on every push, its quality gate does not fail the build; coverage and mutation tests are report only | Accepted |
 | D-023 | Caddy is the reverse proxy on VM 1: automatic TLS, routing, static files, security headers | Accepted |
 | D-024 | The web app is a Next.js static export served by Caddy; menu pages at `/menus/{id}` through a rewrite to one shell page | Accepted |
-| D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted |
+| D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted; amended by D-036 |
 | D-026 | Caddy strips `/api`; API routes have no prefix; a public base path setting builds links | Accepted |
-| D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Accepted |
+| D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Accepted; amended by D-034 |
+| D-028 | Search across languages: `simple` full-text config, accent and case folding, trigram matching; Asian languages out of scope for now | Accepted |
+| D-029 | Personal data: minimal Google data, account deletion in v0.1, privacy page with `contact@menu.stream`, 14-day logs | Accepted |
+| D-030 | Third-party content: bot User-Agent, robots.txt, takedown with blocklist, no search-engine indexing of snapshots | Accepted |
+| D-031 | Administrators are rows in an `admins` table, granted by the operator by hand; admin actions audited | Accepted |
+| D-032 | Sessions: opaque token in PostgreSQL, host-only cookie, Origin check against CSRF, OAuth with PKCE | Accepted |
+| D-033 | Job queue in PostgreSQL with leases, backoff and a 48 h give-up | Accepted |
+| D-034 | The Mac mini is reached over Tailscale; VM 1 to VM 2 stays on the datacenter private network; health probe and circuit breaker | Accepted |
+| D-035 | No automatic freshness checks in v0.1; resubmit to refresh; a 1 hour refetch guard | Accepted |
+| D-036 | Rate limits in the API for anonymous and signed-in traffic; member reports possible, settled in Phase 4 | Accepted |
+| D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted |
+| D-038 | Cuisine is a fixed English list that the model picks from | Accepted |
 
 ---
 
@@ -175,6 +186,8 @@ Last updated: 2026-12-08
 
 **Source.** User, 2026-12-08 ("Nominatim: public instance: cache for the initial implementation … Behind an interface is OK … suggesting places … postpone it").
 
+**Amended by D-028 (2026-12-10).** Far East Asia is out of the first markets for now; the first markets are Turkey, the EU, US and Canada, and Australia.
+
 ## D-015 — Extraction and the model host
 
 **Decision.**
@@ -212,6 +225,8 @@ Last updated: 2026-12-08
 **Rejected.** A model on the VMs (CPU only, slow). Model-guessed price category (not reproducible). Headless browser now (heavy for the VMs, and not proven necessary).
 
 **Source.** User, 2026-12-08 ("remote MacMini M1 16GB to run the model … VMs are the same: 8 intel CPUs, 24GB ram, 100GB disk"; hosted API for development acceptable; postpone the headless browser; compute the price category).
+
+**Amended by D-028 (2026-12-10).** The ingest test set covers Turkish, other EU languages and English; Far East scripts are dropped for now.
 
 ## D-016 — Storage on VM 2's disk
 
@@ -281,6 +296,8 @@ Last updated: 2026-12-08
 
 **Source.** User, 2026-12-08 ("3 is a good threshold, priceless menus are OK"; "refuse for v0.1"; "20 submissions per user per day is OK"; "go live automatically"). Checks and codes proposed by the agent.
 
+**Amended by D-030 and D-033 (2026-12-10).** Two more refusal codes: `disallowed_by_robots` at check 1, when `robots.txt` disallows our agent; and `model_unavailable`, when a job is still pending after 48 hours.
+
 ## D-019 — Sort orders and paging
 
 **Decision.** The default sort is Most Relevant. Every sort ends with the menu id as the last tie-break, so order is stable.
@@ -349,7 +366,8 @@ Last updated: 2026-12-08
 | Coverage | `go test -cover` | Vitest coverage |
 
 - **Fail the build:** formatting, linters, `go vet`, `tsc`, tests, and high or critical findings from `govulncheck`, `npm audit`, `osv-scanner` and Trivy.
-- **Report only at first:** coverage in the job summary, mutation tests (optional later: Stryker for TypeScript), and SonarQube Cloud if the user asks for it. A report-only check gets a one-week trial and then a gate or is dropped, as in jharness.dev D-139.
+- **Report only at first:** coverage in the job summary, mutation tests (optional later: Stryker for TypeScript). A report-only check gets a one-week trial and then a gate or is dropped, as in jharness.dev D-139.
+- **Required:** SonarQube Cloud runs on every push and pull request. Its quality gate is reported in the pull request and does not fail the build.
 - **Workflows**, as in jharness.dev:
   - `ci` with pinned action versions, `permissions: contents: read`, `concurrency`, `timeout-minutes` on every job and `paths-ignore` for `**/*.md`. It has a lint job whose tools are pinned releases checked against their SHA-256, a Go job, a Node job and a compose end-to-end job.
   - `codeql`: `security-extended` for `go` and `javascript-typescript`, on push, pull request and weekly.
@@ -362,7 +380,7 @@ Last updated: 2026-12-08
 
 **Rejected.** Checkstyle, SpotBugs and OWASP dependency-check (Java tools). Report-only for vulnerabilities (the repo is public and ships to the internet).
 
-**Source.** Proposed by the agent from a read of jharness.dev's `.github/` and root `pom.xml` (not decisions D-135 and D-136, specs 102, 103 and 107, which I did not read); accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar is optional because the user did not answer that question; the placement in spec 001 plus a new CI spec was in the accepted proposal.
+**Source.** Proposed by the agent from a read of jharness.dev's `.github/` and root `pom.xml` (not decisions D-135 and D-136, specs 102, 103 and 107, which I did not read); accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar was first written as optional; the user made it required on 2026-12-10 ("Sonar should be a part of this, it is not optional"), with a quality gate that does not fail the build ("Quality gate should not fail"); the placement in spec 001 plus a new CI spec was in the accepted proposal.
 
 ## D-023 — Caddy as the reverse proxy
 
@@ -413,6 +431,8 @@ Last updated: 2026-12-08
 
 **Source.** Options by the agent; the user chose the API, 2026-12-08 ("Let's do B. The API streams the files. Later we can add rate-limiting/throttling").
 
+**Amended by D-036 (2026-12-10).** Rate limits for the artifact endpoints are no longer later: 120 requests per minute per IP, in the API, from Phase 2.
+
 ## D-026 — Caddy strips `/api`
 
 **Decision.**
@@ -444,6 +464,179 @@ Last updated: 2026-12-08
 
 **Source.** Options by the agent; the user chose the internal storage service, 2026-12-08 ("A. Internal storage service").
 
+**Amended by D-034 (2026-12-10).** The private network between the VMs is the datacenter's own network, not Tailscale, so the traffic never leaves the datacenter. The shared token stays as a second layer; mTLS is still the spec's choice.
+
+## D-028 — Search across languages
+
+**Decision.**
+- **Scope.** Search is built for the languages of Turkey, the EU, the US and Canada, and Australia. Chinese, Japanese, Korean and other Asian languages are out of scope for now.
+- Full-text search uses the PostgreSQL `simple` configuration (no stemming, no stop words), so it behaves the same for every language.
+- Each menu has a `search_text` column built at ingest: name, cuisines, location text and item names, folded with `unaccent` and then plain lowercase. The query text goes through the same folding, so `I`, `İ`, `ı` and `i` all become `i` on both sides and the query's language never matters. A rare false match (for example `sik` and `sık`) is accepted.
+- `pg_trgm` trigram indexes on `search_text` give partial and typo-tolerant matches.
+- Ranking (D-019) uses `ts_rank` on the `simple` vector, with trigram similarity as a fallback when full-text finds nothing.
+- The P2 gate adds a multilingual query set (Turkish, English, German, French, Spanish, Italian) over the gate data.
+- **Amends D-014 and D-015.** Far East Asia leaves the first markets for now, and the ingest test set drops Far East scripts. Adding an Asian market later needs its own decision (word segmentation, for example `pgroonga`).
+
+**Why.** One configuration that fails softly in every target language, with no extra service (D-013). Stemming is the first thing to give up.
+
+**Rejected.** Per-language configurations (menus mix languages, and the query language is unknown). A language-aware lowercase mapper (proposed first; a query's language is unknown, so it would lowercase differently from the menu). Elasticsearch now (D-013).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We don't plan to do Chinese, Japanese and Korean, or any asian languages yet. Let's leave them out."; plain folding instead of a language-aware mapper accepted).
+
+## D-029 — Personal data and privacy
+
+**Decision.**
+- **Stored about a user:** the Google subject id, email and display name (scopes `openid email profile`). No avatar, no other Google data.
+- **Account deletion is in v0.1 (P3).** It deletes the user, sessions, favorites, ratings and reports, if kept (D-036). Menus the user submitted stay (public catalog content) and their submitter reference is cleared. US-3.5 is MVP.
+- **Privacy page** in English, linked from the footer: what is stored, why, for how long, where logs are kept (Grafana Cloud, EU region, D-037), how to delete the account, and the contact address `contact@menu.stream`.
+- **Cookies.** Only the strictly necessary session cookie, set after sign-in; no analytics, no third-party scripts, so no consent banner.
+- **Anonymous search** stores nothing about the visitor (D-006, Article VIII). Access logs keep the IP address and path but not the query text, for 14 days (D-037).
+- **Legal review.** None planned; the user decided the privacy page needs no lawyer.
+
+**Why.** Minimal data and a real deletion path are the cheapest way to meet the rules of the first markets (GDPR, KVKK).
+
+**Rejected.** Deletion after v0.1 (the markets need it from day one). A consent banner (no non-essential cookies to ask about).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Let's move account deletion into v0.1"; minimal data "is OK"; "No lawyer needed. contact[at]menu.stream").
+
+## D-030 — Third-party content
+
+**Decision.**
+- **Identity.** The fetcher sends `User-Agent: menu.streamBot/1.0 (+https://menu.stream/bot)`; the `/bot` page says what the bot does and gives `contact@menu.stream`.
+- **robots.txt.** The fetcher reads `robots.txt` of each host and refuses a URL that disallows our agent or `*`, with the refusal code `disallowed_by_robots` (added to D-018). The file is cached for 24 hours.
+- **Takedown.** Requests go to `contact@menu.stream`. An administrator removes the menu (US-4.2): snapshot, file and thumbnail are deleted and the URL goes on a blocklist, so it cannot be resubmitted.
+- **What is kept.** Sanitized text and structure for HTML, the original for PDF and images, a small thumbnail. Every menu page shows the source link and the date it was fetched.
+- **Indexing.** Snapshots and artifacts are served with `X-Robots-Tag: noindex`, so the site is not a copy for search engines (D-017).
+
+**Why.** The service stores and re-serves other people's pages; a polite bot, a clear takedown path and no indexing of copies keep the risk low.
+
+**Rejected.** Ignoring robots.txt because a user asked for the fetch (we keep and republish the copy). Keeping content after a takedown for history.
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Yes" to robots.txt and the bot identity, to delete and blocklist on takedown, and to `noindex`).
+
+## D-031 — Who is an administrator
+
+**Decision.**
+- Administrators are rows in an `admins` table in PostgreSQL (user id, granted by, granted at). The API checks the table on every admin request (Article II); there is no role in the session.
+- **Granting and revoking.** The operator adds or removes a row by hand on VM 2, for a user who has signed in once: with a script, a command or an SQL statement; the Phase 4 spec picks one. Such rows record `granted by` as `operator`, and so do their `admin_actions` rows. An admin screen for it is decided in the Phase 4 spec.
+- Revoking removes the row; the next admin request is refused.
+- Every admin action (feature, hide, remove, blocklist, grant, revoke) is written to an `admin_actions` table: who, what, which menu or user, when.
+
+**Why.** The role is data, changeable without a redeploy, and checked on the server per request.
+
+**Rejected.** An environment list of emails (needs a redeploy to change; proposed first, not chosen).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Admins should come from a DB table. admin_actions audit table is OK." Granting by hand with a script, a command or SQL: "I can do it manually").
+
+## D-032 — Sessions and CSRF
+
+**Decision.**
+- **Sign-in.** Google authorization-code flow with PKCE, `state` and `nonce`; the ID token is verified; `email_verified` must be true.
+- **Session.** An opaque random 256-bit token. Only its SHA-256 hash is stored, in a `sessions` table in PostgreSQL, with user id, created, last seen and expiry. The cookie is `__Host-session`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain` (consistent with D-025 and D-026).
+- **Lifetime.** 14 days idle, 60 days absolute (configurable). Sign-out and account deletion (D-029) delete the row.
+- **CSRF.** Every request that changes data uses POST, PUT, PATCH or DELETE and must send an `Origin` header equal to the site origin, else 403; `SameSite=Lax` is the second layer. Bodies are JSON only. No CSRF tokens.
+- **Cleanup.** A periodic job deletes expired sessions.
+- **Development.** The dev stack is opened at `http://localhost`, where browsers accept `Secure` and `__Host-` cookies; not a LAN IP or a custom hostname.
+
+**Why.** Revocation works at once, nothing is signed or decoded on the client, and the cookie never reaches the snapshot subdomain.
+
+**Rejected.** Signed JWT cookies (hard to revoke). Redis for sessions (one more service, D-013). CSRF tokens (the Origin check plus SameSite is enough for a same-site JSON API).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("OK"; "localhost for dev is fine").
+
+## D-033 — Job queue
+
+**Decision.**
+- Jobs live in a PostgreSQL `jobs` table (no extra broker, D-013). Workers claim a job with `SELECT ... FOR UPDATE SKIP LOCKED` and hold a lease of 10 minutes, renewed by a heartbeat; a crashed worker's job becomes claimable again after the lease runs out.
+- **Order.** Oldest first, taking turns between users so one member's batch cannot starve others. Calls to the model run one at a time (D-015).
+- **Retries.** When the model host is unreachable or answers 5xx, the job stays `pending` and is retried with exponential backoff from 1 minute up to 30 minutes. Other transient errors retry up to 3 times.
+- **Give-up.** A job still pending after 48 hours (configurable) is refused with a new code `model_unavailable` (added to D-018), so the user is not left waiting forever.
+- **Per-user limit.** Pending jobs count toward D-018's 3 concurrent jobs per user, also during a model outage: a member waits until a job finishes or gives up. This is accepted.
+- **Duplicates.** A second submission of a URL that has a pending job returns the existing job id.
+- **Retention.** Finished jobs are kept 30 days, then deleted.
+
+**Why.** Fits D-018's rule that an outage is not a refusal, with the least moving parts.
+
+**Rejected.** Redis or NATS (another service to run and back up). Retrying forever (a silent dead end for the user).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Yes" to PostgreSQL; "Make it 48 hours"; pending jobs counting toward the limit "is acceptable").
+
+## D-034 — The link to the Mac mini
+
+**Decision.**
+- **Network.** VM 1, VM 2 and the Mac mini are on one Tailscale network (tailnet). VM 2's workers call the model server over HTTP(S) on its Tailscale address. The model server binds only to the Tailscale interface and still requires its API key (D-015). Other access to the Mac mini is added through Tailscale ACLs when needed.
+- **VM 1 to VM 2.** Both VMs are in the same datacenter and region and are also on the tailnet, but the API reaches PostgreSQL and the storage service (D-027) on VM 2's datacenter private address, not its Tailscale address. Tailscale can fall back to a relay (DERP) outside the datacenter when a direct path fails, and this traffic must never leave the datacenter or take an extra hop. VM 2's firewall allows only VM 1 on those ports. The tailnet is used for the Mac mini and for operator access.
+- **ACLs.** Only VM 2 may reach the model server's port; VM 1 has no need for it.
+- **Health.** The ingest worker probes the model server every 30 seconds (the models endpoint).
+- **Circuit breaker.** After 3 failed probes or calls the worker stops claiming jobs that need the model for 60 seconds, doubling up to 5 minutes, until a probe succeeds (D-033). Jobs that need no model call are not held back.
+- **Mac mini setup,** documented in the P5 deployment guide: Tailscale installed and started at boot, sleep disabled, the model server started by `launchd` at boot, automatic restart after a power cut.
+- **Alerting.** The model probe feeds the worker heartbeat watched in D-037.
+
+**Why.** Works behind NAT with no open ports and keeps the model off the public internet; the breaker stops a down host from burning attempts.
+
+**Rejected.** Exposing the model server publicly behind its API key (a public attack surface). A hand-run WireGuard tunnel (proposed first; Tailscale does the same with less setup).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will have Tailscale. VMs and Mac Mini will be on the same Tailscale, and VMs will be able to send HTTP(s) request to Mac Mini"; circuit breaker "Fine"; for VM 1 to VM 2, "it shouldn't add extra network hops, the connection between VM1 and VM2 should not go outside of the datacenter/region". The ACL rule and keeping VM-to-VM traffic off Tailscale are the agent's reading of that).
+
+## D-035 — Menu freshness
+
+**Decision.**
+- No automatic re-checks of stored menus in v0.1. A menu changes only when someone resubmits its URL (D-018, D-016).
+- A resubmission within 1 hour of the last successful fetch of the same URL returns the existing menu without fetching again (configurable).
+- Every menu page shows the date the snapshot was fetched and the link to the original (D-030), so readers can judge age. A dead original is not a problem: the snapshot stays.
+- Later, in its own decision: a slow background re-check (for example monthly) that flags dead links or changed content for administrators.
+
+**Why.** Nothing in the stories needs it, and each re-check costs model time on a single Mac mini.
+
+**Rejected.** Weekly re-extraction of everything now (the model host is the bottleneck, D-015).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("1-hour guard is OK. We can do the dead-link later.").
+
+## D-036 — Rate limits and reports
+
+**Decision.**
+- **Limits in the API,** per client IP for anonymous requests and per user for signed-in ones, with a token bucket. Starting values, configurable: search 60 per minute per IP; artifact endpoints (D-025) 120 per minute per IP; writes 60 per minute per user; sign-in attempts 10 per minute per IP. Answer: 429 with `Retry-After`. Submissions keep their own limits (D-018).
+- **Client IP.** Caddy sets `X-Forwarded-For`; the API trusts it only from Caddy's address on the internal network.
+- **State.** Counters live in the API's memory (one API instance in v0.1); they reset on restart, which is acceptable.
+- **Reports (possible, settled in the Phase 4 spec).** If built: a member can report a menu with a reason: wrong data, not a menu, spam, copyright. One report per member per menu. Reports go to an administrator queue (Phase 4); nothing is hidden automatically. Anonymous visitors cannot report; the contact email of D-030 covers them.
+
+**Why.** Protects the two VMs and the public search endpoint with no extra service; reports give administrators input without moderation tooling.
+
+**Rejected.** Limits only in Caddy (it has no limiter in the standard build; a plugin means a custom image). Automatic hiding after N reports (abusable). Redis for counters (D-013).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 (limits "Fine"; reports "Possible", so they are left to the Phase 4 spec).
+
+## D-037 — Operations
+
+**Decision.**
+- **Logs.** JSON to stdout, one line per request and event, with a request id and job id; Docker `json-file` driver with rotation (10 MB, 5 files) as the local buffer. Never logged: secrets, tokens, cookies, search query text (D-029).
+- **Grafana Cloud (free tier).** A Grafana Alloy agent on VM 1 and VM 2 ships the container logs (Loki) and basic host and service metrics (Prometheus) to Grafana Cloud. The Grafana Cloud stack is in an EU region. Log retention is 14 days; the spec confirms that against the free tier's current terms. The privacy page names Grafana Cloud (EU) as the processor that keeps the logs (D-029). The Alloy token stays in env files (Article VII).
+- **Endpoints.** `/healthz` (the process is up) and `/readyz` (database and, on the API, the storage service). The model host is not part of readiness: its absence does not stop search (D-015).
+- **Uptime and alerts.** Grafana Cloud synthetic monitoring calls `https://menu.stream/api/readyz` and the site; alert rules cover it, the worker heartbeat (last job activity and model probe, D-034) and disk use on VM 2. Alerts go to email.
+- **Free-tier limits.** Log and metric volume is kept within the free tier by dropping debug logs and keeping metric labels few; the spec checks the current limits.
+- **Environments.** Development (the compose stack) and production. No staging: the CI compose end-to-end job runs the production images, and each release is smoke-tested on the dev stack first.
+- **Backups.** As D-016; the P5 gate shows a restore.
+
+**Why.** Hosted dashboards, logs and alerts without running a monitoring stack on the two VMs.
+
+**Rejected.** A self-hosted Prometheus and Grafana (more to run on the same VMs). A staging environment (a third set of machines).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will use the Grafana Cloud free tier"; "We can use Grafana Cloud's EU regions". Alloy, synthetic monitoring and the alert list are the agent's design within it).
+
+## D-038 — Cuisine vocabulary
+
+**Decision.**
+- Cuisine is a fixed list of about 40 English values kept in the repo (for example Turkish, Italian, Japanese, Chinese, Korean, Indian, Mexican, American, French, Mediterranean, Middle Eastern, Seafood, Steakhouse, Pizza, Burgers, Cafe, Bakery, Vegetarian, Vegan, Other).
+- The model is given the list and returns up to 3 values from it; any other value is dropped, and a menu with none gets `Other` (D-015's schema check).
+- Stored as stable slugs. The cuisine filter and the menu page show the English labels (D-017); the list is the only place to add a cuisine.
+- The ingest spec fixes the final list. Administrators editing a menu's cuisines is US-4.3, after v0.1.
+
+**Why.** Free text from a model would give hundreds of spellings in many languages, and the filter (US-1.2) could not work.
+
+**Rejected.** Free-text cuisines (an unusable filter). Learning the list from the data (unstable and hard to test).
+
+**Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Fixed list").
+
 ---
 
 ## Questions and answers
@@ -469,9 +662,21 @@ Last updated: 2026-12-08
 | Q17 | Which libraries for HTML, PDF, images and tests? | Accepted the proposals: goquery, poppler tools, pure-Go images behind an interface, Go testing, Vitest, Playwright | Fills the open rows of the tech stack | D-021 |
 | Q18 | Which static analysis and CVE checks, as in jharness.dev; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
 | Q19 | Which reverse proxy; static export or a Node container; how are stored files served; strip `/api`? | Caddy; static export with `/menus/{id}` paths; the API streams the files, rate limiting later; strip `/api`; an internal storage service on VM 2 | Serving on VM 1 and access checks for artifacts | D-023, D-024, D-025, D-026, D-027 |
+| Q20 | Which search languages; how to handle accents and Turkish casing? | No Chinese, Japanese, Korean or other Asian languages yet | Search design and market scope | D-028 |
+| Q21 | Account deletion in v0.1; which user data; contact address; legal review? | Deletion in v0.1; minimal data OK; `contact@menu.stream`; no lawyer | Privacy in the first markets | D-029 |
+| Q22 | Obey robots.txt; delete and blocklist on takedown; noindex snapshots? | Yes to all | Handling other sites' content | D-030 |
+| Q23 | How does someone become an administrator? | A database table; audit table OK | Admin role | D-031 |
+| Q24 | Session storage, cookie, lifetime and CSRF? | OK as proposed | Sign-in security | D-032 |
+| Q25 | Queue in PostgreSQL; when does a pending job give up? | Yes; after 48 hours | Ingest reliability | D-033 |
+| Q26 | How is the Mac mini reached? | Tailscale for the VMs and the Mac mini; circuit breaker fine; VM 1 to VM 2 traffic stays inside the datacenter | Private network to the model | D-034 |
+| Q27 | Automatic freshness checks? | 1-hour refetch guard; dead-link checks later | Model load and staleness | D-035 |
+| Q28 | Rate limits; member reports? | Limits fine; reports possible | Abuse protection | D-036 |
+| Q29 | Logs, health, uptime, staging? | Grafana Cloud free tier, EU region | Operations | D-037 |
+| Q30 | Cuisine as a fixed list? | Fixed list | Cuisine filter | D-038 |
+| Q31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
 
 ---
 
 ## Open items to settle before implementation
 
-None. D-001 to D-027 are all Accepted. New questions get a new `D-NNN` with status Open or Proposed.
+None. D-001 to D-038 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.

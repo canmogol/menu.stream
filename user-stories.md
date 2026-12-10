@@ -5,7 +5,7 @@ High-level user stories for stakeholders. Each story names who it serves, what t
 Priority: **MVP** = needed for v0.1 · **Later** = after v0.1.
 Phase refers to `product/roadmap.md`.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ---
 
@@ -54,7 +54,7 @@ Last updated: 2026-12-08
 | US-3.2 | As a member, I want to see my favorites in one list, so I can find them again. | Add and remove a favorite on any card; Favorites page | MVP | P3 |
 | US-3.3 | As a member, I want to rate a menu from 1 to 5 stars, so others see what's good. | One rating per member per menu, changeable | MVP | P3 |
 | US-3.4 | As a visitor, I want to see a menu's average rating, so I can trust the sort by review. | Average and count shown; the sort uses the average | MVP | P3 |
-| US-3.5 | As a member, I want to delete my account and data. | Account, favorites and ratings removed | Later | After v0.1 |
+| US-3.5 | As a member, I want to delete my account and data. | Account, sessions, favorites and ratings removed; submitted menus stay without a submitter (D-029) | MVP | P3 |
 
 ## Epic 4 — Administration
 

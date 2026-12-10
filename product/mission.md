@@ -1,6 +1,6 @@
 # menu.stream — Mission
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ## Pitch
 
@@ -39,6 +39,7 @@ In:
 - Submit a menu by URL (HTML single or multi page, PDF, image).
 - Validation, extraction, snapshot or file storage, thumbnail generation.
 - Google sign-in, favorites, ratings (1–5 stars) and the average review.
+- Account deletion and a privacy page (D-029).
 - Administrator-set "Featured".
 - Docker Compose deployment on two VMs.
 
