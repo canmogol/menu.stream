@@ -44,7 +44,7 @@ Spec: `spec.md` · Status: Draft · Created: 2026-12-11
   - `web` job: `actions/setup-node` with `node-version-file: web/.nvmrc` and npm cache; the AC-09 scripts.
   - `lint` job: actionlint downloaded from its release, SHA-256 checked, run on `.github/workflows/`.
   - `e2e` job: `docker compose up --build --wait --wait-timeout 180`; `curl -fsS` on `/` (page contains "menu.stream") and `/api/healthz` (`{"status":"ok"}`), a check that `/api/nope` returns 404 from the API and `/nope` the exported 404; on failure, `docker compose logs`; always `docker compose down -v`.
-- **Docs (AC-11).** README sections: what it is, status, docs map, local start, checks, license. `docs/manual-checks.md`: start the stack on a clean clone on macOS and Linux and open both URLs. `CHANGELOG.md` in Keep a Changelog form with an `Unreleased` entry. `plan.md` section 2: the folder names are fixed. Roadmap ticks. `CLAUDE.md` status updated.
+- **Docs (AC-11).** README sections: what it is, status, docs map, local start, checks, license. `docs/manual-checks.md`: start the stack on a clean clone on macOS and Linux and open both URLs. `CHANGELOG.md` in Keep a Changelog form with an `Unreleased` entry. `plan.md` section 2: the folder names are fixed. Roadmap ticks. `AGENTS.md` status updated.
 
 ## Constitution check
 
@@ -55,7 +55,7 @@ Spec: `spec.md` · Status: Draft · Created: 2026-12-11
 | III | Does every fetch of a user URL go through the one fetcher? | Not affected: nothing fetches user URLs |
 | IV | Is fetched content parsed, escaped and never run? | Not affected: no fetched content; Caddy sets `nosniff` already |
 | V | Is model use behind the OpenAI-compatible interface, with output validated? | Not affected: no model use |
-| VI | Does it fit two VMs with Docker Compose? | Yes: Compose only; each service has a health check; config from environment variables; the same images and Caddyfile go to VM 1 |
+| VI | Does it fit one VM with Docker Compose? | Yes: Compose only; each service has a health check; config from environment variables; the same images and Caddyfile go to VM 1 |
 | VII | Are secrets outside the repo and the logs? | Yes: only a marked development password and `.env.example`; `.env` is ignored; logs carry no query strings, headers or cookies |
 | VIII | Is location used only on the user's action? | Not affected: no location |
 | IX | Is the API contract updated? | Not yet applicable: the contract file starts in spec 002, which documents `/healthz` with `/readyz`; noted so it isn't missed |

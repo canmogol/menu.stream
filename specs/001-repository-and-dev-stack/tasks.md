@@ -34,7 +34,7 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 ## Group 5 — Docs and checks
 
 - [ ] T016 README, `docs/manual-checks.md`, `CHANGELOG.md` (AC-11)
-- [ ] T017 `plan.md` section 2 folders fixed, roadmap ticks, `CLAUDE.md` status (AC-01, AC-11)
+- [ ] T017 `plan.md` section 2 folders fixed, roadmap ticks, `AGENTS.md` status (AC-01, AC-11)
 - [ ] T018 Manual check on macOS and Linux from `docs/manual-checks.md`; CI green on the pull request (AC-06, AC-07, AC-08, AC-09, AC-10)
 
 ## Traceability
