@@ -10,8 +10,8 @@ A menu aggregate.
 | `product/roadmap.md` | Features by phase (P0–P5), with the gate that closes each phase |
 | `product/tech-stack.md` | Technology choices, the deployment layout and default limits |
 | `product/decisions.md` | Every decision, why it was made, and the questions behind it |
-| `plan.md` | How menu.stream gets built: architecture, modules, phases and the first specs |
-| `user-stories.md` | User stories by role, with their phase |
+| `product/plan.md` | How menu.stream gets built: architecture, modules, phases and the first specs |
+| `product/user-stories.md` | User stories by role, with their phase |
 | `specs/NNN-<slug>/` | One folder per feature: `spec.md`, `plan.md`, `tasks.md` |
 | `docs/security-suites.md` | The prompt-injection, malicious-repository, sandbox-escape and runaway-code cases (headers only for now) |
 | `AGENTS.md` | Guidance for coding agents working in this repo |
@@ -21,7 +21,7 @@ A menu aggregate.
 | ID | Means | Defined in |
 | --- | --- | --- |
 | `P0`–`P5` | Roadmap phase | `product/roadmap.md` |
-| `US-N.N` | User story | `user-stories.md` |
+| `US-N.N` | User story | `product/user-stories.md` |
 | `D-NNN` | Accepted decision | `product/decisions.md` |
 | `QNN` | Question behind a decision (Q&A table) | `product/decisions.md` |
 | `NNN-<slug>` | Feature: its spec folder | `specs/` |
