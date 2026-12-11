@@ -19,7 +19,7 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 - Connect the local folder to GitHub; MIT `LICENSE` (D-020); README: the repo and the license were done before this spec; the README is written here and the item is ticked
 - Monorepo layout: `web/`, `api/`, `deploy/`
 - Development Docker Compose: one command starts everything (US-5.4)
-- CI as in D-022: the linters, `go vet`, `tsc` and tests; the rest of that item goes to the CI and security spec
+- CI as in D-022: the linters, `go vet`, `tsc` and tests; the rest of that item goes to the CI and security spec (009)
 
 ## User stories
 

@@ -5,7 +5,7 @@ Spec: `spec.md` · Status: Draft · Created: 2026-12-11
 ## Approach
 
 - **Layout (AC-01).**
-  - `api/`: one Go module, `github.com/canmogol/menu.stream/api`. `cmd/api/main.go` wires config, logger and server; `internal/httpserver/` holds the router, the request-id and logging middleware and the `/healthz` handler. Later binaries (`cmd/worker`, `cmd/storaged`, D-027) go beside `cmd/api`.
+  - `api/`: one Go module, `github.com/canmogol/menu.stream/api`. `cmd/api/main.go` wires config, logger and server; `internal/httpserver/` holds the router, the request-id and logging middleware and the `/healthz` handler. A later binary (`cmd/worker`, the ingest worker of D-040) goes beside `cmd/api`.
   - `web/`: Next.js with the App Router, `src/app/page.tsx` (placeholder) and `src/app/not-found.tsx`.
   - `deploy/caddy/Caddyfile`: the one Caddy config for dev and production (D-023). `deploy/` gets the VM compose files in Phase 5.
   - Root `compose.yaml` for the dev stack, so `docker compose up` works from the clone root.

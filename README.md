@@ -13,7 +13,7 @@ A menu aggregate.
 | `product/plan.md` | How menu.stream gets built: architecture, modules, phases and the first specs |
 | `product/user-stories.md` | User stories by role, with their phase |
 | `specs/NNN-<slug>/` | One folder per feature: `spec.md`, `plan.md`, `tasks.md` |
-| `docs/security-suites.md` | The prompt-injection, malicious-repository, sandbox-escape and runaway-code cases (headers only for now) |
+| `docs/security-suites.md` | Prompt-injection cases for the menu extraction model (headers only for now) |
 | `AGENTS.md` | Guidance for coding agents working in this repo |
 | `AGENTS-RULES.md` | The user's working rules for agents, imported by `AGENTS.md` |
 
@@ -30,9 +30,6 @@ A menu aggregate.
 | `TNNN` | Task, numbered per spec | `specs/NNN-<slug>/tasks.md` |
 | Article I–X | Constitution rule | `product/constitution.md` |
 | `INJ-NN` | Prompt-injection security case | `docs/security-suites.md` |
-| `REPO-NN` | Malicious-repository security case | `docs/security-suites.md` |
-| `ESC-NN` | Sandbox-escape security case | `docs/security-suites.md` |
-| `RUN-NN` | Runaway-code security case | `docs/security-suites.md` |
 
 ## How a feature gets built
 
@@ -53,6 +50,7 @@ Docs only; no code yet. Decisions D-001 to D-041 are accepted. Spec 001 (reposit
 | [docs/menu.stream Diagram.drawio.svg](docs/menu.stream%20Diagram.drawio.svg) | The original sketch of the UI and the ingest flow |
 | [docs/manual-checks.md](docs/manual-checks.md) | Checks CI can't run, one section per spec, with results |
 | [docs/gates/TEMPLATE.md](docs/gates/TEMPLATE.md) | The record of a phase gate run; copy it to `docs/gates/pN-gate.md` |
+| [docs/security-suites.md](docs/security-suites.md) | Prompt-injection cases (`INJ-NN`) for the extraction model |
 
 ## License
 
