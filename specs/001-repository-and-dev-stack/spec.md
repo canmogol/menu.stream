@@ -49,7 +49,7 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 - OpenAPI contract, generated client types, `/readyz`: spec 002.
 - Database schema and migrations: the first spec that stores data (ingest).
 - Vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot, nightly fuzzing, SonarQube Cloud, Playwright: the CI and security spec (D-022); Playwright with spec 008.
-- The ingest worker and the storage service: no code yet to run; their compose services come with their specs.
+- The ingest worker: no code yet to run; its compose service comes with its spec. The storage service is not built (D-040).
 - The production compose file for VM 1 (D-040), TLS, Grafana Alloy: Phase 5.
 - UI kit and CSS: spec 008.
 - Content-Security-Policy: the site CSP in spec 008 (a Next.js export needs inline-script hashes or nonces); the strict snapshot CSP with the snapshot work (D-016).
