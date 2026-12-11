@@ -48,7 +48,7 @@ Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `ma
 
 **Done**
 - `product/` (mission, constitution v1.2, decisions, roadmap, tech-stack, user stories, plan) and this file are written.
-- Decisions D-001 to D-040 are all Accepted; none is open. D-040 (PR #9): one VM runs everything, PostgreSQL stays, VM 2 and the storage service are dropped.
+- Decisions D-001 to D-041 are all Accepted; none is open. D-040 (PR #9): one VM runs everything, PostgreSQL stays, VM 2 and the storage service are dropped. D-041: only the operator submits in P1; members submit with a session from P3.
 - Spec 001 (`specs/001-repository-and-dev-stack/`) is merged (PRs #7, #10, #12); no task is done yet.
 - The agent guide is `AGENTS.md`, with `AGENTS-RULES.md`; `CLAUDE.md` only imports `AGENTS.md` (PR #8).
 - `.jharness/`: `network.rules` allows `github.com:443` and `api.github.com:443`; `settings.json` has no mounts.

@@ -21,7 +21,7 @@ Last updated: 2026-12-11
 ## Phase 1 — Ingest
 
 - [ ] Safe URL fetcher (D-011), with the bot User-Agent and robots.txt (D-030)
-- [ ] Validate: the checks and refusal codes of D-018; asynchronous jobs with `pending`, `processed`, `refused`; job queue in PostgreSQL with retries and a 48 h give-up (D-033); circuit breaker for the model host (D-034); per-user limits; 1 hour refetch guard (D-035); fixed cuisine list (D-038)
+- [ ] Validate: the checks and refusal codes of D-018; asynchronous jobs with `pending`, `processed`, `refused`; job queue in PostgreSQL with retries and a 48 h give-up (D-033); circuit breaker for the model host (D-034); per-user limits from P3 (D-041); 1 hour refetch guard (D-035); fixed cuisine list (D-038)
 - [ ] Extract: HTML single and multi page, PDF, image (D-015)
 - [ ] Store: snapshot or file, and thumbnail, latest snapshot only (D-016)
 - [ ] Metadata in the database: menu items, cuisine, prices, price category, location; insert or update (D-013)
@@ -42,7 +42,7 @@ Last updated: 2026-12-11
 ## Phase 3 — Accounts, favorites, ratings
 
 - [ ] Google sign-in and sign-out (D-004)
-- [ ] Submit-by-URL form for members
+- [ ] Submit-by-URL form for members, with the session check and per-user limits (D-041)
 - [ ] Favorites list
 - [ ] Ratings and the average review (D-005)
 - [ ] Account deletion (US-3.5, D-029)
