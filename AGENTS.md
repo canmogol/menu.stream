@@ -92,24 +92,7 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 ## Agent tooling (`.jharness/`)
 
 - `network.rules`: allows `github.com:443` and `api.github.com:443`.
-- `settings.json`: `files.mounts` is empty.
 - Custom agent `tester` (`agents/tester/`): runs the Go and npm tests and reports failures briefly; read-only, never edits code.
-- Saved functions are in `.jharness/functions/`; change them only with `api.saveFunction`.
-
-| Function | What |
-| --- | --- |
-| `briefSubagent` | Spawn a subagent with repo context and the rules |
-| `checkEdits` | Count each edit's `oldText` in its file |
-| `commitOnBranch` | Commit paths only on the given non-master branch |
-| `currentBranch` | Name of the checked-out branch |
-| `dirtyFiles` | Changed paths minus allowed ones |
-| `gitLines` | `git log --oneline` as an array |
-| `gitOut` | Run `api.git`; throw on a non-zero exit |
-| `githubGet` | GET from the GitHub API for this repo |
-| `grepLines` | `api.grep` as `path:line: text` lines |
-| `openPullRequests` | Open pull requests |
-| `pullRequest` | One pull request |
-| `showFull` | A file at a rev (`git show rev:path`) |
-| `syncState` | Fetch origin; branch, ahead, behind, changes |
+- Saved functions are in `.jharness/functions/`; list them with `api.functions()` and change them only with `api.saveFunction`.
 
 Brief subagents with `fn.briefSubagent`: it passes `AGENTS-RULES.md` on, as that file requires.
