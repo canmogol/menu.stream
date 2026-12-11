@@ -17,7 +17,7 @@ Last updated: 2026-12-11
 | D-004 | Search is anonymous; every other function needs a Google sign-in | Accepted |
 | D-005 | Ratings are 1–5 stars from members; "Avg. Customer Review" is their average; "Featured" is set by an administrator | Accepted |
 | D-006 | Location: browser geolocation on user action, else text entered by the user | Accepted |
-| D-007 | Any signed-in user may submit menus; there is no restaurant owner concept | Accepted |
+| D-007 | Any signed-in user may submit menus; there is no restaurant owner concept | Accepted; amended by D-041 |
 | D-008 | TypeScript for the web app, Go for the backend | Accepted |
 | D-009 | Deploy with Docker Compose on two VMs (web; data plus workers), plus a Mac mini model host | Accepted; amended by D-015, D-040 |
 | D-010 | Spec-driven development; docs in `product/`, specs in `specs/NNN-<slug>/` | Accepted; amended 2026-12-11 |
@@ -28,7 +28,7 @@ Last updated: 2026-12-11
 | D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted; amended by D-028, D-039 |
 | D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025, D-040 |
 | D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted; amended by D-024 |
-| D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted; amended by D-030, D-033 |
+| D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted; amended by D-030, D-033, D-041 |
 | D-019 | Six sorts defined with stable tie-breaks; plain average for the review sort; Latest is last updated; distance shown with Near me, used only in Most Relevant; cursor paging | Accepted |
 | D-020 | MIT license; public repository at github.com/canmogol/menu.stream; free project, no trademark | Accepted |
 | D-021 | Libraries: goquery for HTML, poppler tools for PDF, pure-Go images behind an `Imager` interface; Go `testing`, Vitest and Playwright for tests | Accepted |
@@ -51,6 +51,7 @@ Last updated: 2026-12-11
 | D-038 | Cuisine is a fixed English list that the model picks from | Accepted |
 | D-039 | Claude as a paid fallback when the Mac mini has been down for 1 hour: Haiku first, Sonnet on failed validation; $20 per month cap; off by default; built in Phase 5 | Accepted; amended by D-040 |
 | D-040 | One VM: every service runs on VM 1; PostgreSQL stays; VM 2 is dropped; no storage service | Accepted |
+| D-041 | Operator-only submission in P1; members submit with a session and per-user limits from P3 | Accepted |
 
 ---
 
@@ -118,6 +119,8 @@ Last updated: 2026-12-11
 **Decision.** Any signed-in user can submit a menu. There are no restaurant owner accounts, claims or verification. Administrators curate.
 
 **Source.** User, 2026-12-08.
+
+**Amended by D-041 (2026-12-11).** Until sign-in exists (P3), only the operator submits.
 
 ## D-008 — TypeScript and Go
 
@@ -309,6 +312,8 @@ Last updated: 2026-12-11
 **Source.** User, 2026-12-08 ("3 is a good threshold, priceless menus are OK"; "refuse for v0.1"; "20 submissions per user per day is OK"; "go live automatically"). Checks and codes proposed by the agent.
 
 **Amended by D-030 and D-033 (2026-12-10).** Two more refusal codes: `disallowed_by_robots` at check 1, when `robots.txt` disallows our agent; and `model_unavailable`, when a job is still pending after 48 hours.
+
+**Amended by D-041 (2026-12-11).** The per-user limits apply from P3, when members can submit; in P1 only the operator submits, with no submitter on the job.
 
 ## D-019 — Sort orders and paging
 
@@ -710,6 +715,20 @@ Last updated: 2026-12-11
 
 **Source.** Proposed by the user, 2026-12-11 ("One VM: yes"; "keep PostgreSQL"; "VM 2: drop it"). The isolation, ACL and backup details were proposed by the agent and are to be confirmed in review.
 
+## D-041 — Operator-only submission until sign-in
+
+**Decision.**
+- **P1: operator only.** The submit endpoint built in P1 accepts requests only from the operator: a key from the env file (Article VII) or an internal command; the spec that builds it (spec 005) picks one. No unauthenticated public submit exists at any time.
+- **Submitter.** Jobs and menus have a nullable submitter; operator submissions have none, as D-029 already allows for deleted accounts.
+- **P3: members.** With sign-in and sessions (D-004, D-032), members submit through the form; the server checks the session (Article II), and the per-user limits of D-018 and the submission status of US-2.7 apply from then on. Whether the operator path stays after P3 is settled in the P3 spec.
+- **Stories.** US-2.1, US-2.2, US-2.7 and US-2.8 keep "member"; in P1 the operator stands in for the member.
+
+**Why.** Ingest (P1) is built before sign-in (P3), but submit needs a session checked on the server, and the limits count per user. An operator-only path keeps the phase order, passes the P1 gate (20 real links processed by hand) and never opens an unauthenticated submit.
+
+**Rejected.** Moving sign-in before ingest (a larger P1; ingest waits on OAuth setup). An unauthenticated endpoint in P1, closed in P3 (against Article II).
+
+**Source.** Gap found by the agent while comparing epics and phases; option 1 chosen by the user, 2026-12-11 ("Let's do option 1"). The key-or-command choice and leaving the operator path to the P3 spec were proposed by the agent.
+
 ---
 
 ## Questions and answers
@@ -750,9 +769,10 @@ Last updated: 2026-12-11
 | Q-32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
 | Q-33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
 | Q-34 | Move `plan.md` and `user-stories.md` out of the root, to `docs/` or `product/`? | `product/` | Layout | D-010 |
+| Q-35 | Ingest (P1) comes before sign-in (P3): how does submission work in P1? | Operator-only submit in P1; members from P3 | Submission and limits | D-041 |
 
 ---
 
 ## Open items to settle before implementation
 
-None. D-001 to D-040 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.
+None. D-001 to D-041 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.
