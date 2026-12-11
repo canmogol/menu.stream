@@ -1,6 +1,6 @@
 # Plan 001 — Repository and dev stack
 
-Spec: `spec.md` · Status: Draft · Created: 2026-12-11
+Spec: `spec.md` · Status: In progress · Created: 2026-12-11
 
 ## Approach
 
