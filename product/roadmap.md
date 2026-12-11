@@ -10,17 +10,18 @@ Last updated: 2026-12-11
 ## Phase 0 — Foundations
 
 - [ ] Connect the local folder to https://github.com/canmogol/menu.stream; MIT `LICENSE` file (D-020); README
-- [ ] Monorepo layout: `web/` (TypeScript), `api/` (Go), `deploy/` (compose files)
+- [ ] Monorepo layout: `web/` (TypeScript), `api/` (Go), `deploy/` (Caddy config; production files later), and the dev `compose.yaml` at the root (spec 001)
 - [ ] OpenAPI contract skeleton and generated client types (D-012)
 - [ ] Development Docker Compose: one command starts everything (US-5.4)
-- [ ] CI as in D-022: linters, `go vet`, `tsc`, tests, vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot, nightly Go fuzzing; SonarQube Cloud (required); coverage report only
-- [ ] `/healthz` and `/readyz` for each service (D-037)
+- [ ] CI as in D-022: linters, `go vet`, `tsc`, tests, vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot; SonarQube Cloud (required); coverage report only (specs 001 and 009)
+- [ ] `/healthz` and `/readyz` on the API (`/readyz` checks the database); compose health checks for `web` and `db` (D-037, D-040)
+- [ ] SonarQube Cloud organization, project and token as a repository secret (user action; D-022)
 
-**Gate:** a fresh clone starts the whole system locally with one command; CI is green.
+**Gate:** a fresh clone starts the whole system with one command; CI is green with the `ci` jobs (go, web, lint, e2e), `codeql`, the D-022 scanners and SonarQube Cloud running on the pull request; Dependabot is enabled; `/api/readyz` answers; the generated client types match `api/openapi.yaml`; the run is recorded in `docs/gates/p0-gate.md`.
 
 ## Phase 1 — Ingest
 
-- [ ] Safe URL fetcher (D-011), with the bot User-Agent and robots.txt (D-030)
+- [ ] Safe URL fetcher (D-011), with the bot User-Agent and robots.txt (D-030); nightly Go fuzzing of the address rules and the URL validation (D-022)
 - [ ] Validate: the checks and refusal codes of D-018; asynchronous jobs with `pending`, `processed`, `refused`; job queue in PostgreSQL with retries and a 48 h give-up (D-033); circuit breaker for the model host (D-034); per-user limits from P3 (D-041); 1 hour refetch guard (D-035); fixed cuisine list (D-038)
 - [ ] Extract: HTML single and multi page, PDF, image (D-015)
 - [ ] Store: snapshot or file, and thumbnail, latest snapshot only (D-016)

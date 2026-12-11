@@ -110,5 +110,6 @@ The extraction model is faked in automated tests with a replay of recorded respo
 | 006 | Search, filters and sorts | US-1.1 to US-1.3; D-019 |
 | 007 | Near me and location | US-1.5; D-014 |
 | 008 | Web: results and menu page | US-1.4, US-1.6, US-1.7; D-017 |
+| 009 | CI and security checks | D-022; P0 |
 
-The numbers are proposals and may change when the user reviews them.
+The numbers are proposals and may change when the user reviews them. Specs are built in phase order, so 009 is built in P0, after 002.

@@ -12,7 +12,7 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 - the linters of D-022 and the first CI workflow: lint, Go, Node and a compose end-to-end job;
 - the README, `CHANGELOG.md`, `docs/manual-checks.md` and the roadmap ticks.
 
-`/healthz` is here because every service in Compose needs a health check (Article VI). Spec 002 adds the OpenAPI contract, `/readyz` and the generated client types. A later CI and security spec adds the scanners, CodeQL, Dependabot, nightly fuzzing, SonarQube Cloud and the report-only checks (D-022).
+`/healthz` is here because every service in Compose needs a health check (Article VI). Spec 002 adds the OpenAPI contract, `/readyz` and the generated client types. A later CI and security spec (009) adds the scanners, CodeQL, Dependabot, SonarQube Cloud and the report-only checks (D-022); nightly fuzzing goes with the fetcher spec (003).
 
 ## Roadmap items
 
@@ -48,7 +48,7 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 
 - OpenAPI contract, generated client types, `/readyz`: spec 002.
 - Database schema and migrations: the first spec that stores data (ingest).
-- Vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot, nightly fuzzing, SonarQube Cloud, Playwright: the CI and security spec (D-022); Playwright with spec 008.
+- Vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot, SonarQube Cloud, Playwright: the CI and security spec, 009 (D-022); nightly fuzzing: the fetcher spec, 003 (D-022); Playwright with spec 008.
 - The ingest worker: no code yet to run; its compose service comes with its spec. The storage service is not built (D-040).
 - The production compose file for VM 1 (D-040), TLS, Grafana Alloy: Phase 5.
 - UI kit and CSS: spec 008.

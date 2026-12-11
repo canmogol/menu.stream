@@ -399,6 +399,8 @@ Last updated: 2026-12-11
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar was first written as optional; the user made it required on 2026-12-10 ("Sonar should be a part of this, it is not optional"), with a quality gate that does not fail the build ("Quality gate should not fail"); the placement in spec 001 plus a new CI spec was in the accepted proposal.
 
+**Amended (2026-12-11, Q-36).** Nightly fuzzing moves from the CI and security spec (009) to the fetcher spec (003): in P0 there is no fetcher to fuzz. The CI and security spec is spec 009, built in P0.
+
 ## D-023 — Caddy as the reverse proxy
 
 **Decision.**
@@ -770,6 +772,7 @@ Last updated: 2026-12-11
 | Q-33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
 | Q-34 | Move `plan.md` and `user-stories.md` out of the root, to `docs/` or `product/`? | `product/` | Layout | D-010 |
 | Q-35 | Ingest (P1) comes before sign-in (P3): how does submission work in P1? | Operator-only submit in P1; members from P3 | Submission and limits | D-041 |
+| Q-36 | Phase 0: number of the CI and security spec; does nightly fuzzing belong in P0? | Spec 009, built in P0; fuzzing moves to the fetcher spec (003) | CI | D-022 |
 
 ---
 
