@@ -94,5 +94,6 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 - `network.rules`: allows `github.com:443` and `api.github.com:443`.
 - Custom agent `tester` (`agents/tester/`): runs the Go and npm tests and reports failures briefly; read-only, never edits code.
 - Saved functions are in `.jharness/functions/`; list them with `api.functions()` and change them only with `api.saveFunction`.
+- Send a follow-up on files an idle subagent already worked on to that agent: `fn.briefSubagent(task, {agent: "sub-N"})` sends it with `api.messageAgent`. Spawn a new one only when no idle agent fits, or when a smaller model is enough and the idle one carries a large context.
 
 Brief subagents with `fn.briefSubagent`: it passes `AGENTS-RULES.md` on, as that file requires.

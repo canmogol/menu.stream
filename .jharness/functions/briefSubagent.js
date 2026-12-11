@@ -1,6 +1,10 @@
-// Spawns a subagent with the repo context, AGENTS-RULES.md and the saved functions prepended to task; opts: model, maxSteps, mode. Returns {status, steps, reply, error}.
+// Spawns a subagent with the repo context, AGENTS-RULES.md and the saved functions prepended to task; opts: model, maxSteps, mode; opts.agent sends the task to that idle agent with api.messageAgent instead of spawning. Returns {agent, status, steps, reply, error}.
 function briefSubagent(task, opts) {
   var o = opts || {};
+  if (o.agent) {
+    var m = JSON.parse(api.messageAgent({agent: o.agent, message: 'Follow-up task (the rules from AGENTS-RULES.md still apply): ' + task}));
+    return {agent: o.agent, status: m.status, steps: m.steps, reply: m.reply, error: m.error};
+  }
   var fns = JSON.parse(api.functions()).functions.map(function (f) { return '- fn.' + f.name + ': ' + f.description; }).join('\n');
   var head = 'You work in the git repo menu.stream (GitHub: canmogol/menu.stream). Use only the api object, by writing js code blocks as your instructions describe.\n\n' +
     'Rules from the user (AGENTS-RULES.md), follow them:\n---\n' + api.readFile('AGENTS-RULES.md') + '\n---\n\n' +
@@ -9,5 +13,5 @@ function briefSubagent(task, opts) {
   var req = {task: head + task, model: o.model || 'sonnet', maxSteps: o.maxSteps || 20};
   if (o.mode) req.mode = o.mode;
   var r = JSON.parse(api.spawnAgent(req));
-  return {status: r.status, steps: r.steps, reply: r.reply, error: r.error};
+  return {agent: r.agent, status: r.status, steps: r.steps, reply: r.reply, error: r.error};
 }
