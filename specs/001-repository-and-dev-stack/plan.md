@@ -44,7 +44,7 @@ Spec: `spec.md` · Status: Draft · Created: 2026-12-11
   - `web` job: `actions/setup-node` with `node-version-file: web/.nvmrc` and npm cache; the AC-09 scripts.
   - `lint` job: actionlint downloaded from its release, SHA-256 checked, run on `.github/workflows/`.
   - `e2e` job: `docker compose up --build --wait --wait-timeout 180`; `curl -fsS` on `/` (page contains "menu.stream") and `/api/healthz` (`{"status":"ok"}`), a check that `/api/nope` returns 404 from the API and `/nope` the exported 404; on failure, `docker compose logs`; always `docker compose down -v`.
-- **Docs (AC-11).** README sections: what it is, status, docs map, local start, checks, license. `docs/manual-checks.md`: start the stack on a clean clone on macOS and Linux and open both URLs. `CHANGELOG.md` in Keep a Changelog form with an `Unreleased` entry. `product/plan.md` section 2: the folder names are fixed. Roadmap ticks. `AGENTS.md` status updated.
+- **Docs (AC-11).** README sections: what it is, status, docs map, local start, checks, license. `docs/manual-checks.md`: start the stack on a clean clone on macOS and Linux and open both URLs. `CHANGELOG.md` in Keep a Changelog form with an `Unreleased` entry. `product/plan.md` section 2: the folder names are fixed. Roadmap ticks. `AGENTS.md` repo layout and commands pointer updated.
 
 ## Constitution check
 

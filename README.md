@@ -15,6 +15,7 @@ A menu aggregate.
 | `specs/NNN-<slug>/` | One folder per feature: `spec.md`, `plan.md`, `tasks.md` |
 | `docs/security-suites.md` | The prompt-injection, malicious-repository, sandbox-escape and runaway-code cases (headers only for now) |
 | `AGENTS.md` | Guidance for coding agents working in this repo |
+| `AGENTS-RULES.md` | The user's working rules for agents, imported by `AGENTS.md` |
 
 ## IDs used in the docs
 
