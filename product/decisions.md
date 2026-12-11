@@ -20,7 +20,7 @@ Last updated: 2026-12-11
 | D-007 | Any signed-in user may submit menus; there is no restaurant owner concept | Accepted |
 | D-008 | TypeScript for the web app, Go for the backend | Accepted |
 | D-009 | Deploy with Docker Compose on two VMs (web; data plus workers), plus a Mac mini model host | Accepted; amended by D-015, D-040 |
-| D-010 | Spec-driven development, same layout as jharness.dev | Accepted |
+| D-010 | Spec-driven development; docs in `product/`, specs in `specs/NNN-<slug>/` | Accepted |
 | D-011 | Submitted URLs are untrusted and fetched through one hardened fetcher | Accepted |
 | D-012 | Web and API share an OpenAPI contract kept in the repo | Accepted |
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
@@ -32,7 +32,7 @@ Last updated: 2026-12-11
 | D-019 | Six sorts defined with stable tie-breaks; plain average for the review sort; Latest is last updated; distance shown with Near me, used only in Most Relevant; cursor paging | Accepted |
 | D-020 | MIT license; public repository at github.com/canmogol/menu.stream; free project, no trademark | Accepted |
 | D-021 | Libraries: goquery for HTML, poppler tools for PDF, pure-Go images behind an `Imager` interface; Go `testing`, Vitest and Playwright for tests | Accepted |
-| D-022 | Quality and security checks in CI modeled on jharness.dev: linters and vulnerability scanners fail the build; SonarQube Cloud is required and runs on every push, its quality gate does not fail the build; coverage and mutation tests are report only | Accepted |
+| D-022 | Quality and security checks in CI: linters and vulnerability scanners fail the build; SonarQube Cloud is required and runs on every push, its quality gate does not fail the build; coverage and mutation tests are report only | Accepted |
 | D-023 | Caddy is the reverse proxy on VM 1: automatic TLS, routing, static files, security headers | Accepted |
 | D-024 | The web app is a Next.js static export served by Caddy; menu pages at `/menus/{id}` through a rewrite to one shell page | Accepted |
 | D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted; amended by D-036, D-040 |
@@ -144,7 +144,7 @@ Last updated: 2026-12-11
 
 ## D-010 — Spec-driven development
 
-**Decision.** Layout as in jharness.dev: `product/` (mission, constitution, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md`, `specs/NNN-<slug>/` with `spec.md`, `plan.md`, `tasks.md`, and `CLAUDE.md`. No production code without a spec.
+**Decision.** Layout: `product/` (mission, constitution, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md`, `specs/NNN-<slug>/` with `spec.md`, `plan.md`, `tasks.md`, and `CLAUDE.md`. No production code without a spec.
 
 **Source.** User, 2026-12-08.
 
@@ -340,7 +340,7 @@ Last updated: 2026-12-11
 - **Free project.** No ads or premium features are planned. No trademark is claimed on the name "menu.stream".
 - **Consequence of a public repo.** Nothing secret may ever be committed (constitution Article VII): OAuth secrets, API keys, database passwords and the Mac mini's key live in environment files outside the repo. The repo holds only templates such as `.env.example`.
 
-**Why.** Simplest and most permissive; matches jharness.dev; the project is free and community-minded.
+**Why.** Simplest and most permissive; the project is free and community-minded.
 
 **Rejected.** AGPL-3.0 (blocking hosted forks is not wanted). Apache-2.0 (the patent grant is not needed). Proprietary (the repo is public and free).
 
@@ -364,7 +364,7 @@ Last updated: 2026-12-11
 
 ## D-022 — Quality and security checks in CI
 
-**Decision.** The checks of jharness.dev (specs 102, 103, 106) carried over to Go and TypeScript. jharness.dev's Java plugins (Checkstyle, SpotBugs, OWASP dependency-check) are not used.
+**Decision.** Linters, vulnerability scanners and report-only checks for Go and TypeScript. The Java plugins Checkstyle, SpotBugs and OWASP dependency-check are not used.
 
 | Purpose | Go | TypeScript |
 | --- | --- | --- |
@@ -376,9 +376,9 @@ Last updated: 2026-12-11
 | Coverage | `go test -cover` | Vitest coverage |
 
 - **Fail the build:** formatting, linters, `go vet`, `tsc`, tests, and high or critical findings from `govulncheck`, `npm audit`, `osv-scanner` and Trivy.
-- **Report only at first:** coverage in the job summary, mutation tests (optional later: Stryker for TypeScript). A report-only check gets a one-week trial and then a gate or is dropped, as in jharness.dev D-139.
+- **Report only at first:** coverage in the job summary, mutation tests (optional later: Stryker for TypeScript). A report-only check gets a one-week trial and then a gate or is dropped.
 - **Required:** SonarQube Cloud runs on every push and pull request. Its quality gate is reported in the pull request and does not fail the build.
-- **Workflows**, as in jharness.dev:
+- **Workflows**:
   - `ci` with pinned action versions, `permissions: contents: read`, `concurrency`, `timeout-minutes` on every job and `paths-ignore` for `**/*.md`. It has a lint job whose tools are pinned releases checked against their SHA-256, a Go job, a Node job and a compose end-to-end job.
   - `codeql`: `security-extended` for `go` and `javascript-typescript`, on push, pull request and weekly.
   - `nightly`: Go native fuzzing (`go test -fuzz`) of the fetcher's address rules and the URL validation.
@@ -386,11 +386,11 @@ Last updated: 2026-12-11
   - Dependabot, weekly, for `gomod`, `npm`, `github-actions` and `docker`, with major upgrades in their own pull requests.
 - **Where the work goes.** Spec 001 (repository and dev stack) sets up linters and the first CI; a new CI and security spec adds scanners, CodeQL, Dependabot, nightly fuzzing and the report-only checks.
 
-**Why.** Catches bugs and vulnerable dependencies before merge, and uses the proven jharness.dev setup. dependency-check is a Java tool that needs an NVD API key, is slow and matches Go and npm packages poorly; `govulncheck` (Go vulnerability database) and `osv-scanner` (OSV) fit better.
+**Why.** Catches bugs and vulnerable dependencies before merge. dependency-check is a Java tool that needs an NVD API key, is slow and matches Go and npm packages poorly; `govulncheck` (Go vulnerability database) and `osv-scanner` (OSV) fit better.
 
 **Rejected.** Checkstyle, SpotBugs and OWASP dependency-check (Java tools). Report-only for vulnerabilities (the repo is public and ships to the internet).
 
-**Source.** Proposed by the agent from a read of jharness.dev's `.github/` and root `pom.xml` (not decisions D-135 and D-136, specs 102, 103 and 107, which I did not read); accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar was first written as optional; the user made it required on 2026-12-10 ("Sonar should be a part of this, it is not optional"), with a quality gate that does not fail the build ("Quality gate should not fail"); the placement in spec 001 plus a new CI spec was in the accepted proposal.
+**Source.** Proposed by the agent; accepted by the user, 2026-12-08 ("I accept the proposals"). Sonar was first written as optional; the user made it required on 2026-12-10 ("Sonar should be a part of this, it is not optional"), with a quality gate that does not fail the build ("Quality gate should not fail"); the placement in spec 001 plus a new CI spec was in the accepted proposal.
 
 ## D-023 — Caddy as the reverse proxy
 
@@ -731,7 +731,7 @@ Last updated: 2026-12-11
 | Q15 | Are the sort rules right; plain or damped average; Latest is updated or created; distance on cards? | Rules accepted, unrated and price-less last; plain average; last updated; distance shown and used only inside Most Relevant | Sort definitions and paging | D-019 |
 | Q16 | Public or private repo; business or free; which license; trademark? | Public repo at github.com/canmogol/menu.stream; free project; MIT; no trademark | License and what may be committed | D-020 |
 | Q17 | Which libraries for HTML, PDF, images and tests? | Accepted the proposals: goquery, poppler tools, pure-Go images behind an interface, Go testing, Vitest, Playwright | Fills the open rows of the tech stack | D-021 |
-| Q18 | Which static analysis and CVE checks, as in jharness.dev; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
+| Q18 | Which static analysis and CVE checks; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
 | Q19 | Which reverse proxy; static export or a Node container; how are stored files served; strip `/api`? | Caddy; static export with `/menus/{id}` paths; the API streams the files, rate limiting later; strip `/api`; an internal storage service on VM 2 | Serving on VM 1 and access checks for artifacts | D-023, D-024, D-025, D-026, D-027 |
 | Q20 | Which search languages; how to handle accents and Turkish casing? | No Chinese, Japanese, Korean or other Asian languages yet | Search design and market scope | D-028 |
 | Q21 | Account deletion in v0.1; which user data; contact address; legal review? | Deletion in v0.1; minimal data OK; `contact@menu.stream`; no lawyer | Privacy in the first markets | D-029 |
