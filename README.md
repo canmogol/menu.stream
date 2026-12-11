@@ -13,3 +13,7 @@ A menu aggregate.
 | `AC-NN` | Acceptance criterion, numbered per spec | `specs/NNN-<slug>/spec.md` |
 | `TNNN` | Task, numbered per spec | `specs/NNN-<slug>/tasks.md` |
 | Article I–X | Constitution rule | `product/constitution.md` |
+| `INJ-NN` | Prompt-injection security case | `docs/security-suites.md` |
+| `REPO-NN` | Malicious-repository security case | `docs/security-suites.md` |
+| `ESC-NN` | Sandbox-escape security case | `docs/security-suites.md` |
+| `RUN-NN` | Runaway-code security case | `docs/security-suites.md` |
