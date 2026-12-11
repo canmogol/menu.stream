@@ -6,7 +6,7 @@ Guidance for agents when working in this repository.
 
 ## What this repo is
 
-menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant menus. Users submit a menu link; the backend validates it, extracts the menu, stores a snapshot or file and a thumbnail, and keeps the metadata searchable. The repo is planned with spec-driven development. **The docs in this repo are the source of truth**; nothing outside it (chat notes, the diagram image) overrides them. The layout follows jharness.dev. The repo is public (https://github.com/canmogol/menu.stream) and MIT-licensed (D-020): never commit secrets, only `.env.example` templates.
+menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant menus. Users submit a menu link; the backend validates it, extracts the menu, stores a snapshot or file and a thumbnail, and keeps the metadata searchable. The repo is planned with spec-driven development. **The docs in this repo are the source of truth**; nothing outside it (chat notes, the diagram image) overrides them. The repo is public (https://github.com/canmogol/menu.stream) and MIT-licensed (D-020): never commit secrets, only `.env.example` templates.
 
 ## Read first
 
@@ -65,12 +65,10 @@ Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `ma
 **Next, in this order**
 1. Implement spec 001 (T001 to T018). Its T016 and T017 write the README and tick the Phase 0 items in `product/roadmap.md`.
 2. `specs/002-api-contract-and-health`, then the rest of the list in `plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing, SonarQube Cloud and the report-only checks (D-022).
-3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of jharness.dev, e.g. `specs/106-sonar-report/`.
+3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of `specs/001-repository-and-dev-stack/`.
 
 **Unverified**
 - The model shortlist and the speed estimates in D-015 come from the agent's own knowledge, not from the web or a measurement. The ingest spec must test them.
-- D-022 was based on a read of jharness.dev's `.github/` and root `pom.xml` only, not on its D-135, D-136 or specs 102, 103 and 107.
-- Of jharness.dev's specs, only 106 (`spec.md`, `tasks.md`) is recorded as read; whether a `plan.md` there was read before spec 001 is not recorded. jharness.dev lives in `/Users/can/projects/canmogol/jharness.dev`; mount it when it is needed.
 
 **Conventions the user asked for**
 - Concise, bullet-listed, technical answers.
