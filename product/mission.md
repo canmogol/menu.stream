@@ -1,6 +1,6 @@
 # menu.stream — Mission
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Pitch
 
@@ -19,7 +19,7 @@ menu.stream is a free, open-source (MIT) responsive web app where anyone can sea
 | Visitor | Find a place to eat by cuisine, price and location, without signing in |
 | Member | Save favorites, rate menus and add menus they found |
 | Administrator | Choose which menus are featured and keep the catalog clean |
-| Operator | Run the service on two VMs with Docker Compose |
+| Operator | Run the service on one VM with Docker Compose (D-040) |
 
 ## The solution
 
@@ -41,7 +41,7 @@ In:
 - Google sign-in, favorites, ratings (1–5 stars) and the average review.
 - Account deletion and a privacy page (D-029).
 - Administrator-set "Featured".
-- Docker Compose deployment on two VMs.
+- Docker Compose deployment on one VM (D-040).
 
 Out (for now):
 - Native mobile apps (D-001).
@@ -53,4 +53,4 @@ Out (for now):
 
 - A submitted menu link is searchable within minutes (target set in the ingest spec).
 - A search with filters returns results in under 1 second for the first page (target set in the search spec).
-- A fresh deployment from the repo on two empty VMs works from the README alone.
+- A fresh deployment from the repo on one empty VM works from the README alone (D-040).

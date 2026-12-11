@@ -62,17 +62,17 @@ Last updated: 2026-12-11
 
 ## Phase 5 — Deploy and operate
 
-- [ ] Compose files and env templates for the web VM and the data and workers VM (D-009)
-- [ ] Model host setup on the Mac mini, Tailscale network for both VMs and the Mac mini, API key (D-015, D-034)
+- [ ] Compose file and env template for VM 1, which runs every service (D-009, D-040)
+- [ ] Model host setup on the Mac mini, Tailscale network for VM 1 and the Mac mini, API key (D-015, D-034)
 - [ ] Claude fallback, off by default: after 1 hour of Mac mini outage, Haiku then Sonnet on failed validation, $20 monthly and $2 daily caps tracked in `model_usage`, spend alerts; cost per menu measured on the ingest test set (D-039)
 - [ ] TLS and reverse proxy
 - [ ] Structured logs; Grafana Cloud (free tier) logs, metrics, synthetic checks on `/readyz` and alerts (D-037)
-- [ ] Backup and restore of the database and stored files to the external volume on VM 2, tested (D-016)
+- [ ] Backup and restore of the database and stored files to the external volume mounted on VM 1, tested (D-016, D-040)
 - [ ] DNS and TLS for `menu.stream` and the snapshot subdomain (D-016)
 - [ ] Release workflow: a version tag builds Docker images and pushes them to GHCR with attestations (D-022)
 - [ ] Deployment guide in the README
 
-**Gate:** two empty VMs are set up from the README alone; a restore from backup is shown to work.
+**Gate:** an empty VM is set up from the README alone; a restore from backup is shown to work.
 
 ## After v0.1
 
