@@ -19,6 +19,36 @@ menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant
 | `product/mission.md`, `product/user-stories.md`, `product/plan.md` | Scope, stories, architecture and modules. |
 | `specs/NNN-<slug>/` | The feature being worked on: `spec.md`, `plan.md`, `tasks.md`. |
 | `docs/menu.stream Diagram.drawio.svg` | The original sketch of the UI and the ingest flow. |
+| `docs/security-suites.md` | The security cases: `INJ-NN`, `REPO-NN`, `ESC-NN`, `RUN-NN`. |
+| `docs/manual-checks.md` | Checks CI can't run, one section per spec, with results (Article X). |
+| `docs/gates/TEMPLATE.md` | The record of a phase gate run; copy it to `docs/gates/pN-gate.md`. |
+
+## Finding the current state
+
+| To find | Check |
+| --- | --- |
+| Where `master` is | `git log`, or `fn.syncState()` |
+| Open pull requests | `fn.openPullRequests()`; one pull request: `fn.pullRequest(n)` |
+| Spec progress | The ticks in `specs/NNN-<slug>/tasks.md` |
+| Phase progress | The ticks in `product/roadmap.md`; gate runs in `docs/gates/` |
+| Decisions and their status | The index of `product/decisions.md` |
+| What to build next | `product/plan.md` section 7 and `product/roadmap.md` |
+
+Do not write status into this file; it goes stale.
+
+## Repo layout
+
+Planned folders, from `product/plan.md` section 2 and spec 001 (AC-01):
+
+| Path | Holds |
+| --- | --- |
+| `web/` | Web app (TypeScript, Next.js) |
+| `api/` | API (Go); entry point `api/cmd/api`; later `api/internal/{fetch,ingest,search,store}/` and `api/openapi.yaml` |
+| `deploy/caddy/` | The Caddy config for dev and production |
+| `compose.yaml` | The dev stack (root) |
+| `.github/workflows/` | CI |
+
+Until spec 001 lands, only docs exist. Commands go in `README.md` once spec 001 adds them (AC-11).
 
 ## How work is done
 
@@ -26,7 +56,20 @@ menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant
 - Every feature: `specs/NNN-<slug>/` with `spec.md` (numbered AC-NN), `plan.md` (with the filled constitution check) and `tasks.md` (each task names its AC). Tick tasks `- [x]` as they are done.
 - If a design would fail a constitution row, raise it with the user instead of writing it.
 - Settled architecture goes into `product/decisions.md` (index row, `## D-NNN` section, Q&A row, `Last updated`) after the user confirms. Never change an accepted decision silently. `Proposed` and `Open` items need the user's answer first.
-- Work on branches and open pull requests to `master`; the user merges.
+- Tasks in `tasks.md`: `[P]` marks tasks that can run in parallel with other `[P]` tasks in the same group (defined in spec 001's `tasks.md`).
+- Git: branch from `master`, one pull request per change, the user merges.
+  - The agent may add, commit, create or switch branches, push and open pull requests.
+  - Base every pull request on `master`; never stack them. PR #11 was based on #10's branch and merged there, so its change missed `master` (redone in #12).
+  - Branch names: short kebab-case after the spec or decision, e.g. `spec-001-repository-and-dev-stack`, `d-041-operator-submit`.
+- Start each step with a short progress note.
+
+## Definition of done for a PR
+
+- Every AC has a passing test or a manual check recorded in `docs/manual-checks.md` (Article X).
+- The spec's tasks are ticked in `tasks.md`.
+- CI is green.
+- `CHANGELOG.md` has an entry once it exists (spec 001, T016); finishing a spec also updates its status and the roadmap items (`product/plan.md` section 6).
+- The OpenAPI and regression-test rules are under Code rules.
 
 ## Code rules (from the constitution)
 
@@ -42,35 +85,31 @@ menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant
 
 Short and specific: tables for comparisons, numbered lists for steps, one idea per bullet. Keep the formats of the `product/` files and the spec files.
 
-## Current status and handoff
+## Open checks
 
-Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `master` is at the merge of PR #12.
-
-**Done**
-- `product/` (mission, constitution v1.2, decisions, roadmap, tech-stack, user stories, plan) and this file are written.
-- Decisions D-001 to D-041 are all Accepted; none is open. D-040 (PR #9): one VM runs everything, PostgreSQL stays, VM 2 and the storage service are dropped. D-041: only the operator submits in P1; members submit with a session from P3.
-- Spec 001 (`specs/001-repository-and-dev-stack/`) is merged (PRs #7, #10, #12); no task is done yet.
-- The agent guide is `AGENTS.md`, with `AGENTS-RULES.md`; `CLAUDE.md` only imports `AGENTS.md` (PR #8).
-- `.jharness/`: `network.rules` allows `github.com:443` and `api.github.com:443`; `settings.json` has no mounts.
-
-**Waiting on the user**
-- The OK to start implementing spec 001.
-
-**Git workflow here**
-- Work goes on a branch and reaches `master` through a pull request that the user merges.
-- The agent can add, commit and read git, it can create or switch branches, push to GitHub, open pull requests.
-- The user merges the PR.
-- Base every PR on `master`; don't stack PRs. PR #11 was based on #10's branch and merged there after #10 was merged, so its change missed `master` (redone in #12).
-
-**Next, in this order**
-1. Implement spec 001 (T001 to T018). Its T016 and T017 write the README and tick the Phase 0 items in `product/roadmap.md`.
-2. `specs/002-api-contract-and-health`, then the rest of the list in `product/plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing, SonarQube Cloud and the report-only checks (D-022).
-3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of `specs/001-repository-and-dev-stack/`.
-
-**Unverified**
 - The model shortlist and the speed estimates in D-015 come from the agent's own knowledge, not from the web or a measurement. The ingest spec must test them.
 
-**Conventions the user asked for**
-- Concise, bullet-listed, technical answers.
-- A short progress note at the start of each step.
-- No code until the specs exist.
+## Agent tooling (`.jharness/`)
+
+- `network.rules`: allows `github.com:443` and `api.github.com:443`.
+- `settings.json`: `files.mounts` is empty.
+- Custom agent `tester` (`agents/tester/`): runs the Go and npm tests and reports failures briefly; read-only, never edits code.
+- Saved functions are in `.jharness/functions/`; change them only with `api.saveFunction`.
+
+| Function | What |
+| --- | --- |
+| `briefSubagent` | Spawn a subagent with repo context and the rules |
+| `checkEdits` | Count each edit's `oldText` in its file |
+| `commitOnBranch` | Commit paths only on the given non-master branch |
+| `currentBranch` | Name of the checked-out branch |
+| `dirtyFiles` | Changed paths minus allowed ones |
+| `gitLines` | `git log --oneline` as an array |
+| `gitOut` | Run `api.git`; throw on a non-zero exit |
+| `githubGet` | GET from the GitHub API for this repo |
+| `grepLines` | `api.grep` as `path:line: text` lines |
+| `openPullRequests` | Open pull requests |
+| `pullRequest` | One pull request |
+| `showFull` | A file at a rev (`git show rev:path`) |
+| `syncState` | Fetch origin; branch, ahead, behind, changes |
+
+Brief subagents with `fn.briefSubagent`: it passes `AGENTS-RULES.md` on, as that file requires.
