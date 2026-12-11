@@ -16,7 +16,7 @@ menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant
 | `product/decisions.md` | Decisions (`D-NNN`) and open items. Don't contradict accepted ones. |
 | `product/roadmap.md` | Phases, items and gates. |
 | `product/tech-stack.md` | Technologies and default limits. |
-| `product/mission.md`, `user-stories.md`, `plan.md` | Scope, stories, architecture and modules. |
+| `product/mission.md`, `product/user-stories.md`, `product/plan.md` | Scope, stories, architecture and modules. |
 | `specs/NNN-<slug>/` | The feature being worked on: `spec.md`, `plan.md`, `tasks.md`. |
 | `docs/menu.stream Diagram.drawio.svg` | The original sketch of the UI and the ingest flow. |
 
@@ -47,7 +47,7 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `master` is at the merge of PR #12.
 
 **Done**
-- `product/` (mission, constitution v1.2, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md` and this file are written.
+- `product/` (mission, constitution v1.2, decisions, roadmap, tech-stack, user stories, plan) and this file are written.
 - Decisions D-001 to D-040 are all Accepted; none is open. D-040 (PR #9): one VM runs everything, PostgreSQL stays, VM 2 and the storage service are dropped.
 - Spec 001 (`specs/001-repository-and-dev-stack/`) is merged (PRs #7, #10, #12); no task is done yet.
 - The agent guide is `AGENTS.md`, with `AGENTS-RULES.md`; `CLAUDE.md` only imports `AGENTS.md` (PR #8).
@@ -64,7 +64,7 @@ Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `ma
 
 **Next, in this order**
 1. Implement spec 001 (T001 to T018). Its T016 and T017 write the README and tick the Phase 0 items in `product/roadmap.md`.
-2. `specs/002-api-contract-and-health`, then the rest of the list in `plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing, SonarQube Cloud and the report-only checks (D-022).
+2. `specs/002-api-contract-and-health`, then the rest of the list in `product/plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing, SonarQube Cloud and the report-only checks (D-022).
 3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of `specs/001-repository-and-dev-stack/`.
 
 **Unverified**

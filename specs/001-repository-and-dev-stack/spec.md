@@ -25,14 +25,14 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 
 | ID | Story | From |
 | --- | --- | --- |
-| US-5.4 | As a contributor, I want to start the whole system locally with one command. | `user-stories.md` |
+| US-5.4 | As a contributor, I want to start the whole system locally with one command. | `product/user-stories.md` |
 | — | Style and bug-finder findings fail the build before merge | D-022 |
 
 ## Acceptance criteria
 
 | ID | Criterion |
 | --- | --- |
-| AC-01 | The repository has `web/` (Next.js app), `api/` (Go module `github.com/canmogol/menu.stream/api`, entry point `api/cmd/api`), `deploy/` (Caddy config) and a root `compose.yaml` for the dev stack. `plan.md` section 2 names these folders. |
+| AC-01 | The repository has `web/` (Next.js app), `api/` (Go module `github.com/canmogol/menu.stream/api`, entry point `api/cmd/api`), `deploy/` (Caddy config) and a root `compose.yaml` for the dev stack. `product/plan.md` section 2 names these folders. |
 | AC-02 | The API answers `GET /healthz` with `200` and `{"status":"ok"}`; any other path gets `404`. It reads its settings only from environment variables (`PORT`, default `8080`), logs one JSON line per request to stdout with a request id and without the query string (D-037), and stops cleanly on `SIGTERM`. Unit tests cover the handler, the 404 and the log line. |
 | AC-03 | The API image is a multi-stage build of a static binary on a distroless non-root base. The binary has a `healthcheck` mode that calls its own `/healthz`, so the image needs no shell or curl. |
 | AC-04 | The web app is Next.js with TypeScript (`strict`), `output: "export"` and `images.unoptimized` (D-024). It has one placeholder home page and the exported 404 page, one Vitest test, ESLint (type-aware typescript-eslint, `eslint-plugin-security`), Prettier, an `engines` field and a committed `package-lock.json`. |

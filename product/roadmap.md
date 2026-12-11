@@ -1,7 +1,7 @@
 # menu.stream — Roadmap
 
 Features in build order. Each phase ends with a gate it must pass before the next starts. No dates are set yet.
-How each feature is specified is in `../plan.md`; why each choice was made is in `decisions.md`.
+How each feature is specified is in `plan.md`; why each choice was made is in `decisions.md`.
 
 Last updated: 2026-12-11
 
