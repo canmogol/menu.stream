@@ -1,1 +1,2 @@
 allow github.com:443
+allow api.github.com:443
