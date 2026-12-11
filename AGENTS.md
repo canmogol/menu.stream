@@ -6,7 +6,7 @@ Guidance for agents when working in this repository.
 
 ## What this repo is
 
-menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant menus. Users submit a menu link; the backend validates it, extracts the menu, stores a snapshot or file and a thumbnail, and keeps the metadata searchable. The repo is planned with spec-driven development. **The docs in this repo are the source of truth**; nothing outside it (chat notes, the diagram image) overrides them. The layout follows jharness.dev. The repo is public (https://github.com/canmogol/menu.stream) and MIT-licensed (D-020): never commit secrets, only `.env.example` templates.
+menu.stream: a responsive web app (TypeScript) and API (Go) to search restaurant menus. Users submit a menu link; the backend validates it, extracts the menu, stores a snapshot or file and a thumbnail, and keeps the metadata searchable. The repo is planned with spec-driven development. **The docs in this repo are the source of truth**; nothing outside it (chat notes, the diagram image) overrides them. The repo is public (https://github.com/canmogol/menu.stream) and MIT-licensed (D-020): never commit secrets, only `.env.example` templates.
 
 ## Read first
 
@@ -44,36 +44,31 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 
 ## Current status and handoff
 
-Status as of 2026-12-08. Docs only; no code and no specs yet. The repo is connected to GitHub and `master` holds the docs (PRs #1 and #2 are merged).
+Status as of 2026-12-11. Docs and spec 001 (spec, plan, tasks); no code yet. `master` is at the merge of PR #12.
 
 **Done**
-- `product/` (mission, constitution v1.1, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md` and this file are written.
-- Decisions D-001 to D-022 are all Accepted; none is open. The diagram (`docs/menu.stream Diagram.drawio.svg`) was read and is summarized in `plan.md` and `product/tech-stack.md`.
-- The repo is connected to https://github.com/canmogol/menu.stream, with the MIT `LICENSE` and a stub `README.md`.
-- The diagrams live in `docs/`.
-- `.jharness/` (`settings.json`, `network.rules` with `allow github.com:443`) is committed.
+- `product/` (mission, constitution v1.2, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md` and this file are written.
+- Decisions D-001 to D-040 are all Accepted; none is open. D-040 (PR #9): one VM runs everything, PostgreSQL stays, VM 2 and the storage service are dropped.
+- Spec 001 (`specs/001-repository-and-dev-stack/`) is merged (PRs #7, #10, #12); no task is done yet.
+- The agent guide is `AGENTS.md`, with `AGENTS-RULES.md`; `CLAUDE.md` only imports `AGENTS.md` (PR #8).
+- `.jharness/`: `network.rules` allows `github.com:443` and `api.github.com:443`; `settings.json` has no mounts.
 
 **Waiting on the user**
-- The user reads the docs, then says "go ahead". Change docs the user asks for first; start no spec before that.
+- The OK to start implementing spec 001.
 
 **Git workflow here**
 - Work goes on a branch and reaches `master` through a pull request that the user merges.
 - The agent can add, commit and read git, it can create or switch branches, push to GitHub, open pull requests.
 - The user merges the PR.
+- Base every PR on `master`; don't stack PRs. PR #11 was based on #10's branch and merged there after #10 was merged, so its change missed `master` (redone in #12).
 
 **Next, in this order**
-1. Finish the Phase 0 items still unchecked in `product/roadmap.md`: tick the repo, `LICENSE` and README item once the README is more than a stub.
-2. `specs/001-repository-and-dev-stack`, then `specs/002-api-contract-and-health`, then the rest of the list in `plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing and report-only checks (D-022).
-3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of jharness.dev, e.g. `specs/106-sonar-report/`.
-
-**Ask the user before doing**
-- **The README:** what it should say beyond "A menu aggregate."
-- **Sonar:** the user never answered; D-022 treats it as optional and report only.
+1. Implement spec 001 (T001 to T018). Its T016 and T017 write the README and tick the Phase 0 items in `product/roadmap.md`.
+2. `specs/002-api-contract-and-health`, then the rest of the list in `plan.md` section 7. A separate CI and security spec covers the scanners, CodeQL, Dependabot, fuzzing, SonarQube Cloud and the report-only checks (D-022).
+3. Each spec gets `spec.md`, `plan.md` (with the filled constitution check) and `tasks.md`, in the format of `specs/001-repository-and-dev-stack/`.
 
 **Unverified**
 - The model shortlist and the speed estimates in D-015 come from the agent's own knowledge, not from the web or a measurement. The ingest spec must test them.
-- D-022 was based on a read of jharness.dev's `.github/` and root `pom.xml` only, not on its D-135, D-136 or specs 102, 103 and 107.
-- Of jharness.dev's specs only 106 (`spec.md`, `tasks.md`) was read, so read a `plan.md` there before writing the first spec. It lives in `/Users/can/projects/canmogol/jharness.dev`, which must be mounted again in a new session (`.jharness/settings.json` has no mounts now).
 
 **Conventions the user asked for**
 - Concise, bullet-listed, technical answers.
