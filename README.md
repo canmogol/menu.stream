@@ -23,7 +23,7 @@ A menu aggregate.
 | `P0`–`P5` | Roadmap phase | `product/roadmap.md` |
 | `US-N.N` | User story | `product/user-stories.md` |
 | `D-NNN` | Accepted decision | `product/decisions.md` |
-| `QNN` | Question behind a decision (Q&A table) | `product/decisions.md` |
+| `Q-NN` | Question behind a decision (Q&A table) | `product/decisions.md` |
 | `NNN-<slug>` | Feature: its spec folder | `specs/` |
 | `AC-NN` | Acceptance criterion, numbered per spec | `specs/NNN-<slug>/spec.md` |
 | `TNNN` | Task, numbered per spec | `specs/NNN-<slug>/tasks.md` |

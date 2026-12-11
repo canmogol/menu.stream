@@ -148,7 +148,7 @@ Last updated: 2026-12-11
 
 **Source.** User, 2026-12-08.
 
-**Amended (2026-12-11).** `user-stories.md` and `plan.md` moved from the repository root into `product/`, next to the other product docs (Q34).
+**Amended (2026-12-11).** `user-stories.md` and `plan.md` moved from the repository root into `product/`, next to the other product docs (Q-34).
 
 ## D-011 — Untrusted URLs
 
@@ -716,40 +716,40 @@ Last updated: 2026-12-11
 
 | # | Question | Answer | Why it mattered | Decision |
 | --- | --- | --- | --- | --- |
-| Q1 | Native mobile, responsive web, or both? Is QR in v0.1? | Responsive web only; mobile app maybe later from the web app | Scope of v0.1 | D-001 |
-| Q2 | What does the QR encode? | Mostly a URL; assume a URL until real QR menus are found | Cuts the QR flow | D-002 |
-| Q3 | How are items and prices read; is a model allowed? | Open; maybe a local OpenAI-compatible model on our VM | Extraction design | D-003, D-015 |
-| Q4 | What do Sign in and Favorites need; is search anonymous? | Anonymous search; Google sign-in for the rest | Access rules | D-004 |
-| Q5 | What do Featured and Avg. Customer Review mean? | Members rate 1–5; the average is the review. Administrator sets Featured | Sort definitions | D-005 |
-| Q6 | How is location found? | Browser API if possible, else user text; the agent suggested a "Near me" button with a text fallback | Location UX | D-006, D-014 |
-| Q7 | Who uploads; what is valid? | Any user, no owners; "valid" not defined yet | Roles | D-007, D-018 |
-| Q8 | Stack, hosting, license? | TypeScript and Go; two VPS with Docker Compose (web, data) | Architecture | D-008, D-009 |
-| Q9 | Confirm D-011 to D-013? | Yes, all three | Fetcher, contract and database are settled | D-011, D-012, D-013 |
-| Q10 | Which geocoder, which regions, suggestions as you type? | Nominatim public with a cache behind an interface; Turkey, EU, US/Canada, Australia, then Far East Asia; suggestions later | Geocoding design, language and currency scope | D-014 |
-| Q11 | VM specs, hosted model for development, headless browser, price category? | A Mac mini M1 16 GB hosts the model; VMs are 8 CPUs, 24 GB, 100 GB; hosted API for development is fine; postpone the headless browser; compute the price category | Where the model runs; extraction scope | D-015 |
-| Q12 | Where do files live, which domain, how many snapshot versions, where do backups go? | VM 2 disk behind an interface; subdomains of `menu.stream`; latest snapshot only; an external volume mounted on VM 2 | Storage and serving design | D-016 |
-| Q13 | Is Next.js fine; is search-engine visibility needed; which UI languages; how does the browser reach the API? | Next.js is fine; no search-engine goal; English only; same domain through `/api` | Rendering mode, i18n scope, cookies and CORS | D-017 |
-| Q14 | Is 3 items the right threshold; are price-less menus OK; aggregator pages; daily limit; live automatically? | 3 items; price-less OK; refuse aggregators; 20 per user per day; live automatically | Validation rules and submission flow | D-018 |
-| Q15 | Are the sort rules right; plain or damped average; Latest is updated or created; distance on cards? | Rules accepted, unrated and price-less last; plain average; last updated; distance shown and used only inside Most Relevant | Sort definitions and paging | D-019 |
-| Q16 | Public or private repo; business or free; which license; trademark? | Public repo at github.com/canmogol/menu.stream; free project; MIT; no trademark | License and what may be committed | D-020 |
-| Q17 | Which libraries for HTML, PDF, images and tests? | Accepted the proposals: goquery, poppler tools, pure-Go images behind an interface, Go testing, Vitest, Playwright | Fills the open rows of the tech stack | D-021 |
-| Q18 | Which static analysis and CVE checks; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
-| Q19 | Which reverse proxy; static export or a Node container; how are stored files served; strip `/api`? | Caddy; static export with `/menus/{id}` paths; the API streams the files, rate limiting later; strip `/api`; an internal storage service on VM 2 | Serving on VM 1 and access checks for artifacts | D-023, D-024, D-025, D-026, D-027 |
-| Q20 | Which search languages; how to handle accents and Turkish casing? | No Chinese, Japanese, Korean or other Asian languages yet | Search design and market scope | D-028 |
-| Q21 | Account deletion in v0.1; which user data; contact address; legal review? | Deletion in v0.1; minimal data OK; `contact@menu.stream`; no lawyer | Privacy in the first markets | D-029 |
-| Q22 | Obey robots.txt; delete and blocklist on takedown; noindex snapshots? | Yes to all | Handling other sites' content | D-030 |
-| Q23 | How does someone become an administrator? | A database table; audit table OK | Admin role | D-031 |
-| Q24 | Session storage, cookie, lifetime and CSRF? | OK as proposed | Sign-in security | D-032 |
-| Q25 | Queue in PostgreSQL; when does a pending job give up? | Yes; after 48 hours | Ingest reliability | D-033 |
-| Q26 | How is the Mac mini reached? | Tailscale for the VMs and the Mac mini; circuit breaker fine; VM 1 to VM 2 over Tailscale, a relay is acceptable | Private network to the model | D-034 |
-| Q27 | Automatic freshness checks? | 1-hour refetch guard; dead-link checks later | Model load and staleness | D-035 |
-| Q28 | Rate limits; member reports? | Limits fine; reports possible | Abuse protection | D-036 |
-| Q29 | Logs, health, uptime, staging? | Grafana Cloud free tier, EU region | Operations | D-037 |
-| Q30 | Cuisine as a fixed list? | Fixed list | Cuisine filter | D-038 |
-| Q31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
-| Q32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
-| Q33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
-| Q34 | Move `plan.md` and `user-stories.md` out of the root, to `docs/` or `product/`? | `product/` | Layout | D-010 |
+| Q-01 | Native mobile, responsive web, or both? Is QR in v0.1? | Responsive web only; mobile app maybe later from the web app | Scope of v0.1 | D-001 |
+| Q-02 | What does the QR encode? | Mostly a URL; assume a URL until real QR menus are found | Cuts the QR flow | D-002 |
+| Q-03 | How are items and prices read; is a model allowed? | Open; maybe a local OpenAI-compatible model on our VM | Extraction design | D-003, D-015 |
+| Q-04 | What do Sign in and Favorites need; is search anonymous? | Anonymous search; Google sign-in for the rest | Access rules | D-004 |
+| Q-05 | What do Featured and Avg. Customer Review mean? | Members rate 1–5; the average is the review. Administrator sets Featured | Sort definitions | D-005 |
+| Q-06 | How is location found? | Browser API if possible, else user text; the agent suggested a "Near me" button with a text fallback | Location UX | D-006, D-014 |
+| Q-07 | Who uploads; what is valid? | Any user, no owners; "valid" not defined yet | Roles | D-007, D-018 |
+| Q-08 | Stack, hosting, license? | TypeScript and Go; two VPS with Docker Compose (web, data) | Architecture | D-008, D-009 |
+| Q-09 | Confirm D-011 to D-013? | Yes, all three | Fetcher, contract and database are settled | D-011, D-012, D-013 |
+| Q-10 | Which geocoder, which regions, suggestions as you type? | Nominatim public with a cache behind an interface; Turkey, EU, US/Canada, Australia, then Far East Asia; suggestions later | Geocoding design, language and currency scope | D-014 |
+| Q-11 | VM specs, hosted model for development, headless browser, price category? | A Mac mini M1 16 GB hosts the model; VMs are 8 CPUs, 24 GB, 100 GB; hosted API for development is fine; postpone the headless browser; compute the price category | Where the model runs; extraction scope | D-015 |
+| Q-12 | Where do files live, which domain, how many snapshot versions, where do backups go? | VM 2 disk behind an interface; subdomains of `menu.stream`; latest snapshot only; an external volume mounted on VM 2 | Storage and serving design | D-016 |
+| Q-13 | Is Next.js fine; is search-engine visibility needed; which UI languages; how does the browser reach the API? | Next.js is fine; no search-engine goal; English only; same domain through `/api` | Rendering mode, i18n scope, cookies and CORS | D-017 |
+| Q-14 | Is 3 items the right threshold; are price-less menus OK; aggregator pages; daily limit; live automatically? | 3 items; price-less OK; refuse aggregators; 20 per user per day; live automatically | Validation rules and submission flow | D-018 |
+| Q-15 | Are the sort rules right; plain or damped average; Latest is updated or created; distance on cards? | Rules accepted, unrated and price-less last; plain average; last updated; distance shown and used only inside Most Relevant | Sort definitions and paging | D-019 |
+| Q-16 | Public or private repo; business or free; which license; trademark? | Public repo at github.com/canmogol/menu.stream; free project; MIT; no trademark | License and what may be committed | D-020 |
+| Q-17 | Which libraries for HTML, PDF, images and tests? | Accepted the proposals: goquery, poppler tools, pure-Go images behind an interface, Go testing, Vitest, Playwright | Fills the open rows of the tech stack | D-021 |
+| Q-18 | Which static analysis and CVE checks; Sonar; fail or report on CVEs? | Accepted the proposals: Go and TypeScript equivalents, vulnerabilities fail the build at high or critical, Sonar, coverage and mutation report only | CI and supply-chain safety on a public repo | D-022 |
+| Q-19 | Which reverse proxy; static export or a Node container; how are stored files served; strip `/api`? | Caddy; static export with `/menus/{id}` paths; the API streams the files, rate limiting later; strip `/api`; an internal storage service on VM 2 | Serving on VM 1 and access checks for artifacts | D-023, D-024, D-025, D-026, D-027 |
+| Q-20 | Which search languages; how to handle accents and Turkish casing? | No Chinese, Japanese, Korean or other Asian languages yet | Search design and market scope | D-028 |
+| Q-21 | Account deletion in v0.1; which user data; contact address; legal review? | Deletion in v0.1; minimal data OK; `contact@menu.stream`; no lawyer | Privacy in the first markets | D-029 |
+| Q-22 | Obey robots.txt; delete and blocklist on takedown; noindex snapshots? | Yes to all | Handling other sites' content | D-030 |
+| Q-23 | How does someone become an administrator? | A database table; audit table OK | Admin role | D-031 |
+| Q-24 | Session storage, cookie, lifetime and CSRF? | OK as proposed | Sign-in security | D-032 |
+| Q-25 | Queue in PostgreSQL; when does a pending job give up? | Yes; after 48 hours | Ingest reliability | D-033 |
+| Q-26 | How is the Mac mini reached? | Tailscale for the VMs and the Mac mini; circuit breaker fine; VM 1 to VM 2 over Tailscale, a relay is acceptable | Private network to the model | D-034 |
+| Q-27 | Automatic freshness checks? | 1-hour refetch guard; dead-link checks later | Model load and staleness | D-035 |
+| Q-28 | Rate limits; member reports? | Limits fine; reports possible | Abuse protection | D-036 |
+| Q-29 | Logs, health, uptime, staging? | Grafana Cloud free tier, EU region | Operations | D-037 |
+| Q-30 | Cuisine as a fixed list? | Fixed list | Cuisine filter | D-038 |
+| Q-31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
+| Q-32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
+| Q-33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
+| Q-34 | Move `plan.md` and `user-stories.md` out of the root, to `docs/` or `product/`? | `product/` | Layout | D-010 |
 
 ---
 
