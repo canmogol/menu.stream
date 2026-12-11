@@ -50,7 +50,7 @@ The repository holds only docs. This spec adds the skeleton every later spec bui
 - Database schema and migrations: the first spec that stores data (ingest).
 - Vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot, nightly fuzzing, SonarQube Cloud, Playwright: the CI and security spec (D-022); Playwright with spec 008.
 - The ingest worker and the storage service: no code yet to run; their compose services come with their specs.
-- Production compose files for VM 1 and VM 2, TLS, Grafana Alloy: Phase 5.
+- The production compose file for VM 1 (D-040), TLS, Grafana Alloy: Phase 5.
 - UI kit and CSS: spec 008.
 - Content-Security-Policy: the site CSP in spec 008 (a Next.js export needs inline-script hashes or nonces); the strict snapshot CSP with the snapshot work (D-016).
 
