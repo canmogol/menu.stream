@@ -4,6 +4,7 @@ High-level user stories for stakeholders. Each story names who it serves, what t
 
 Priority: **MVP** = needed for v0.1 · **Later** = after v0.1.
 Phase refers to `product/roadmap.md`.
+Epics group stories by user goal; phases are the build order, so an epic's stories can land in a later or earlier phase.
 
 Last updated: 2026-12-11
 
