@@ -3,7 +3,7 @@
 Decision log for menu.stream. Each entry records what was decided, why, and what was rejected.
 Status values: **Accepted** (settled), **Proposed** (recommended, not yet confirmed), **Open** (needs an answer before the related work starts).
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ---
 
@@ -19,14 +19,14 @@ Last updated: 2026-12-10
 | D-006 | Location: browser geolocation on user action, else text entered by the user | Accepted |
 | D-007 | Any signed-in user may submit menus; there is no restaurant owner concept | Accepted |
 | D-008 | TypeScript for the web app, Go for the backend | Accepted |
-| D-009 | Deploy with Docker Compose on two VMs (web; data plus workers), plus a Mac mini model host | Accepted; amended by D-015 |
+| D-009 | Deploy with Docker Compose on two VMs (web; data plus workers), plus a Mac mini model host | Accepted; amended by D-015, D-040 |
 | D-010 | Spec-driven development, same layout as jharness.dev | Accepted |
 | D-011 | Submitted URLs are untrusted and fetched through one hardened fetcher | Accepted |
 | D-012 | Web and API share an OpenAPI contract kept in the repo | Accepted |
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
 | D-014 | Geocoding: Nominatim behind a `Geocoder` interface, public instance with a cache first; first markets set | Accepted; amended by D-028 |
 | D-015 | Extraction: parse HTML and PDF text, vision model for images, schema-validated output, price category computed; model on a Mac mini | Accepted; amended by D-028, D-039 |
-| D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025 |
+| D-016 | Snapshots, files and thumbnails on VM 2's disk behind a `Storage` interface; only the latest snapshot per URL; snapshots on their own subdomain | Accepted; amended by D-025, D-040 |
 | D-017 | Next.js (TypeScript), English-only UI, client-rendered pages (no search-engine goal); the browser reaches the API through `/api` on the same domain | Accepted; amended by D-024 |
 | D-018 | A valid menu: a reachable single-restaurant page, PDF or image with at least 3 named items; asynchronous submission; goes live automatically; 20 submissions per user per day | Accepted; amended by D-030, D-033 |
 | D-019 | Six sorts defined with stable tie-breaks; plain average for the review sort; Latest is last updated; distance shown with Near me, used only in Most Relevant; cursor paging | Accepted |
@@ -35,21 +35,22 @@ Last updated: 2026-12-10
 | D-022 | Quality and security checks in CI modeled on jharness.dev: linters and vulnerability scanners fail the build; SonarQube Cloud is required and runs on every push, its quality gate does not fail the build; coverage and mutation tests are report only | Accepted |
 | D-023 | Caddy is the reverse proxy on VM 1: automatic TLS, routing, static files, security headers | Accepted |
 | D-024 | The web app is a Next.js static export served by Caddy; menu pages at `/menus/{id}` through a rewrite to one shell page | Accepted |
-| D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted; amended by D-036 |
+| D-025 | The API streams snapshots, files and thumbnails through the `Storage` interface, with a menu check per request; rate limiting later | Accepted; amended by D-036, D-040 |
 | D-026 | Caddy strips `/api`; API routes have no prefix; a public base path setting builds links | Accepted |
-| D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Accepted; amended by D-034 |
+| D-027 | An internal storage service on VM 2 implements `Storage` over HTTP on the private network; the API on VM 1 calls it | Superseded by D-040 |
 | D-028 | Search across languages: `simple` full-text config, accent and case folding, trigram matching; Asian languages out of scope for now | Accepted |
 | D-029 | Personal data: minimal Google data, account deletion in v0.1, privacy page with `contact@menu.stream`, 14-day logs | Accepted; amended by D-039 |
 | D-030 | Third-party content: bot User-Agent, robots.txt, takedown with blocklist, no search-engine indexing of snapshots | Accepted |
-| D-031 | Administrators are rows in an `admins` table, granted by the operator by hand; admin actions audited | Accepted |
+| D-031 | Administrators are rows in an `admins` table, granted by the operator by hand; admin actions audited | Accepted; amended by D-040 |
 | D-032 | Sessions: opaque token in PostgreSQL, host-only cookie, Origin check against CSRF, OAuth with PKCE | Accepted |
 | D-033 | Job queue in PostgreSQL with leases, backoff and a 48 h give-up | Accepted; amended by D-039 |
-| D-034 | The VMs and the Mac mini share one Tailscale network, with ACLs; VM 1 reaches VM 2 on its Tailscale address; health probe and circuit breaker | Accepted |
+| D-034 | The VMs and the Mac mini share one Tailscale network, with ACLs; VM 1 reaches VM 2 on its Tailscale address; health probe and circuit breaker | Accepted; amended by D-040 |
 | D-035 | No automatic freshness checks in v0.1; resubmit to refresh; a 1 hour refetch guard | Accepted |
 | D-036 | Rate limits in the API for anonymous and signed-in traffic; member reports possible, settled in Phase 4 | Accepted |
-| D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted; amended by D-039 |
+| D-037 | Operations: JSON logs and metrics to Grafana Cloud (free tier), health and readiness endpoints, synthetic checks and alerts, no staging | Accepted; amended by D-039, D-040 |
 | D-038 | Cuisine is a fixed English list that the model picks from | Accepted |
-| D-039 | Claude as a paid fallback when the Mac mini has been down for 1 hour: Haiku first, Sonnet on failed validation; $20 per month cap; off by default; built in Phase 5 | Accepted |
+| D-039 | Claude as a paid fallback when the Mac mini has been down for 1 hour: Haiku first, Sonnet on failed validation; $20 per month cap; off by default; built in Phase 5 | Accepted; amended by D-040 |
+| D-040 | One VM: every service runs on VM 1; PostgreSQL stays; VM 2 is dropped; no storage service | Accepted |
 
 ---
 
@@ -138,6 +139,8 @@ Last updated: 2026-12-10
 **Amended by D-015.** A third machine, the Mac mini, hosts the model. Only VM 2's workers call it, over a private network with an API key.
 
 **Source.** User, 2026-12-08.
+
+**Amended by D-040 (2026-12-11).** One VM (VM 1) runs every Compose service and VM 2 is dropped, with one compose file and one env file; the Mac mini is unchanged.
 
 ## D-010 — Spec-driven development
 
@@ -253,6 +256,8 @@ Last updated: 2026-12-10
 **Source.** User, 2026-12-08 ("acceptable, let's use an interface and VM2 disk"; owns `menu.stream` and can add subdomains; "start with the latest snapshot"; "mount an external storage to VM2").
 
 **Amended by D-025 (2026-12-08).** The API, not the proxy, serves snapshots, files and thumbnails; there is no proxy cache. Snapshots stay on their own subdomain with a strict CSP.
+
+**Amended by D-040 (2026-12-11).** The `Storage` implementation is local, on VM 1's disk instead of VM 2's, and the external backup volume is mounted on VM 1; the interface and the other rules are unchanged.
 
 ## D-017 — Next.js, English only, same-domain API
 
@@ -438,6 +443,8 @@ Last updated: 2026-12-10
 
 **Amended by D-036 (2026-12-10).** Rate limits for the artifact endpoints are no longer later: 120 requests per minute per IP, in the API, from Phase 2.
 
+**Amended by D-040 (2026-12-11).** The API reads files through the local `Storage` implementation on VM 1's disk; the storage service of D-027 is not built.
+
 ## D-026 — Caddy strips `/api`
 
 **Decision.**
@@ -470,6 +477,8 @@ Last updated: 2026-12-10
 **Source.** Options by the agent; the user chose the internal storage service, 2026-12-08 ("A. Internal storage service").
 
 **Amended by D-034 (2026-12-10).** The private network between the VMs is Tailscale: the port the storage service publishes for VM 1 binds only to VM 2's Tailscale address, and Tailscale ACLs allow only VM 1; the ingest worker on VM 2 can reach it over the local Docker network. The shared token stays as a second layer; mTLS is still the spec's choice.
+
+**Superseded by D-040 (2026-12-11).** The storage service is not built: the API and the worker use the local `Storage` implementation on VM 1's disk, and the `Storage` interface stays.
 
 ## D-028 — Search across languages
 
@@ -535,6 +544,8 @@ Last updated: 2026-12-10
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("Admins should come from a DB table. admin_actions audit table is OK." Granting by hand with a script, a command or SQL: "I can do it manually").
 
+**Amended by D-040 (2026-12-11).** The operator grants and revokes admins by hand on VM 1, since the database runs there.
+
 ## D-032 — Sessions and CSRF
 
 **Decision.**
@@ -587,6 +598,8 @@ Last updated: 2026-12-10
 
 **Source.** Proposed by the agent; accepted by the user, 2026-12-10 ("We will have Tailscale. VMs and Mac Mini will be on the same Tailscale, and VMs will be able to send HTTP(s) request to Mac Mini"; circuit breaker "Fine"; for VM 1 to VM 2, "they can use their Tailscale addresses if that simplifies things" and "I'm ok with Tailscale routing the traffic through its relay servers. It is not a must." The ACL rules are the agent's addition).
 
+**Amended by D-040 (2026-12-11).** The tailnet links only VM 1 and the Mac mini, and the ACL lets only VM 1 reach the model server's port; the VM 1 to VM 2 link and the ports for the storage service are gone, and PostgreSQL publishes no port.
+
 ## D-035 — Menu freshness
 
 **Decision.**
@@ -634,6 +647,8 @@ Last updated: 2026-12-10
 
 **Amended by D-039 (2026-12-11).** Metrics for fallback calls and spend; alerts at 80% of the monthly cap and when a cap is hit.
 
+**Amended by D-040 (2026-12-11).** One Grafana Alloy agent, on VM 1; the disk alert watches VM 1, and readiness has no storage service to check.
+
 ## D-038 — Cuisine vocabulary
 
 **Decision.**
@@ -668,6 +683,30 @@ Last updated: 2026-12-10
 **Rejected.** Opus (several times the cost for little gain on structured extraction). Sonnet only (more cost per menu than needed). Using Claude on any model error (blips and restarts would cost money). No fallback (long outages leave members waiting).
 
 **Source.** Proposed by the user (a Claude fallback, preferring the Mac mini for budget); details proposed by the agent; accepted by the user, 2026-12-11 ("20$"; "1 Hour"; "Haiku first, with Sonnet when Haiku's output fails validation"; "This might be in P5 with deployment"). The $2 daily cap and the 80% alert are the agent's starting values.
+
+**Amended by D-040 (2026-12-11).** The operator turns the fallback on in VM 1's configuration, where the worker that calls Claude now runs.
+
+## D-040 — One VM
+
+**Decision.**
+- **One VM.** VM 1 (8 Intel CPUs, 24 GB RAM, 100 GB disk) runs every Compose service: Caddy, web export, API, PostgreSQL, ingest worker. VM 2 is dropped. The Mac mini model host (D-015, D-034) and the Claude fallback (D-039) are unchanged.
+- **Storage.** The API and the worker use the local `Storage` implementation on VM 1's disk. The storage service of D-027 is not built; the `Storage` interface stays.
+- **Network.** Tailscale links only VM 1 and the Mac mini. The ACL lets only VM 1 reach the model server's port. PostgreSQL publishes no port.
+- **Isolation.** The public edge and the fetcher of untrusted content now share the host with the data:
+  - only Caddy publishes ports;
+  - separate Compose networks, so Caddy cannot reach the database;
+  - non-root containers, read-only root file systems where possible;
+  - CPU and memory limits on the worker.
+- **Backups.** The external volume (D-016) is mounted on VM 1; database dumps and a file sync go there.
+- **Operations.** One Grafana Alloy agent, on VM 1; the disk alert watches VM 1.
+
+**Why.** Less to build and run: no storage service, no VM-to-VM link, one compose file and one env file. The hardware fits: about 25 GB for 100k menus (D-016); the model runs on the Mac mini.
+
+**Rejected.** SQLite: it would rewrite D-013, D-028, D-032 and D-033 and limit writes to one process; PostgreSQL costs one container. Keeping VM 2 for backups.
+
+**Consequence.** One machine is a single point of failure (it already was in effect, since the site needed both VMs). A later split stays cheap through the `Storage` interface and the database URL from configuration.
+
+**Source.** Proposed by the user, 2026-12-11 ("One VM: yes"; "keep PostgreSQL"; "VM 2: drop it"). The isolation, ACL and backup details were proposed by the agent and are to be confirmed in review.
 
 ---
 
@@ -707,9 +746,10 @@ Last updated: 2026-12-10
 | Q30 | Cuisine as a fixed list? | Fixed list | Cuisine filter | D-038 |
 | Q31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
 | Q32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
+| Q33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
 
 ---
 
 ## Open items to settle before implementation
 
-None. D-001 to D-039 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.
+None. D-001 to D-040 are all Accepted. Left to specs: member reports (D-036, Phase 4 spec), the final cuisine list (D-038, ingest spec), the admin screen (D-031, Phase 4 spec). New questions get a new `D-NNN` with status Open or Proposed.
