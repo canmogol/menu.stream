@@ -20,7 +20,7 @@ Last updated: 2026-12-11
 | D-007 | Any signed-in user may submit menus; there is no restaurant owner concept | Accepted |
 | D-008 | TypeScript for the web app, Go for the backend | Accepted |
 | D-009 | Deploy with Docker Compose on two VMs (web; data plus workers), plus a Mac mini model host | Accepted; amended by D-015, D-040 |
-| D-010 | Spec-driven development; docs in `product/`, specs in `specs/NNN-<slug>/` | Accepted |
+| D-010 | Spec-driven development; docs in `product/`, specs in `specs/NNN-<slug>/` | Accepted; amended 2026-12-11 |
 | D-011 | Submitted URLs are untrusted and fetched through one hardened fetcher | Accepted |
 | D-012 | Web and API share an OpenAPI contract kept in the repo | Accepted |
 | D-013 | PostgreSQL is the database, including full-text search in v0.1 | Accepted |
@@ -147,6 +147,8 @@ Last updated: 2026-12-11
 **Decision.** Layout: `product/` (mission, constitution, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md`, `specs/NNN-<slug>/` with `spec.md`, `plan.md`, `tasks.md`. No production code without a spec.
 
 **Source.** User, 2026-12-08.
+
+**Amended (2026-12-11).** `user-stories.md` and `plan.md` moved from the repository root into `product/`, next to the other product docs (Q34).
 
 ## D-011 — Untrusted URLs
 
@@ -747,6 +749,7 @@ Last updated: 2026-12-11
 | Q31 | Is Sonar optional; does its quality gate fail the build? | No, it is part of the checks; the quality gate does not fail | CI | D-022 |
 | Q32 | Use Claude when the Mac mini is down, on a small budget? | Yes, as a fallback only: $20 a month; after 1 hour; Haiku first, Sonnet when validation fails; in P5 | Ingest during long outages, and cost | D-039 |
 | Q33 | Run on one VM; SQLite instead of PostgreSQL; keep VM 2? | One VM; keep PostgreSQL; drop VM 2 | Deployment | D-040 |
+| Q34 | Move `plan.md` and `user-stories.md` out of the root, to `docs/` or `product/`? | `product/` | Layout | D-010 |
 
 ---
 
