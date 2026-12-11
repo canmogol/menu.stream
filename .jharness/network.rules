@@ -1,2 +1,4 @@
 allow github.com:443
 allow api.github.com:443
+allow registry.npmjs.org:443
+allow proxy.golang.org:443

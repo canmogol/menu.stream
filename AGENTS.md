@@ -92,7 +92,7 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 
 ## Agent tooling (`.jharness/`)
 
-- `network.rules`: allows `github.com:443` and `api.github.com:443`.
+- `network.rules`: allows `github.com:443` and `api.github.com:443` (git and pull requests), `proxy.golang.org:443` (Go modules) and `registry.npmjs.org:443` (npm packages).
 - Custom agent `tester` (`agents/tester/`): runs the Go and npm tests and reports failures briefly; read-only, never edits code.
 - Saved functions are in `.jharness/functions/`; list them with `api.functions()` and change them only with `api.saveFunction`.
 - `api.saveFunction` writes the description as the file's first comment line; pass code without its own leading comment, or the line is doubled.
