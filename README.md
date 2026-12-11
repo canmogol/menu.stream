@@ -43,7 +43,7 @@ A menu aggregate.
 
 ## Status
 
-Docs only; no code yet. Decisions D-001 to D-040 are accepted. Spec 001 (repository and dev stack) is written; implementing it is next and opens Phase 0. No phase gate has run yet; each run is recorded in `docs/gates/` from `docs/gates/TEMPLATE.md`.
+Docs only; no code yet. Decisions D-001 to D-041 are accepted. Spec 001 (repository and dev stack) is written; implementing it is next and opens Phase 0. No phase gate has run yet; each run is recorded in `docs/gates/` from `docs/gates/TEMPLATE.md`.
 
 ## Documentation
 
