@@ -144,7 +144,7 @@ Last updated: 2026-12-11
 
 ## D-010 — Spec-driven development
 
-**Decision.** Layout: `product/` (mission, constitution, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md`, `specs/NNN-<slug>/` with `spec.md`, `plan.md`, `tasks.md`, and `CLAUDE.md`. No production code without a spec.
+**Decision.** Layout: `product/` (mission, constitution, decisions, roadmap, tech-stack), `user-stories.md`, `plan.md`, `specs/NNN-<slug>/` with `spec.md`, `plan.md`, `tasks.md`. No production code without a spec.
 
 **Source.** User, 2026-12-08.
 
