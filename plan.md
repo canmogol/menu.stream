@@ -12,22 +12,19 @@ Last updated: 2026-12-11
 ```
 Browser (responsive web app, TypeScript)
           │ HTTPS
-┌─────────▼──────────── VM 1: web (Docker Compose) ────────────┐
-│  Reverse proxy ──► Web app (Next.js)         │
-│        └─────────► API (Go): search, accounts, favorites,     │
-│                    ratings, admin, submit                     │
-└─────────┬─────────────────────────────────────────────────────┘
-          │ private network
-┌─────────▼──────── VM 2: data and workers (Docker Compose) ────┐
-│  PostgreSQL ◄── Ingest worker (Go)                            │
-│  Storage (snapshots, files, thumbnails)                       │
-│  Ingest worker: Fetch ► Validate ► Extract ► Store ► Thumbnail│
-│  Model calls ──► Mac mini M1 (OpenAI-compatible, D-015)       │
-│  Fallback ───► Claude, Anthropic API (paid, capped, D-039)    │
-└───────────────────────────────────────────────────────────────┘
+┌─────────▼──────────────── VM 1 (Docker Compose) ────────────────┐
+│  Caddy ──► Web export (Next.js, static)                         │
+│    └─────► API (Go): search, accounts, favorites,               │
+│            ratings, admin, submit                               │
+│  PostgreSQL ◄── API, Ingest worker (Go)                         │
+│  Storage (snapshots, files, thumbnails): local disk             │
+│  Ingest worker: Fetch ► Validate ► Extract ► Store ► Thumbnail  │
+│  Model calls ──► Mac mini M1 (OpenAI-compatible, D-015)         │
+│  Fallback ───► Claude, Anthropic API (paid, capped, D-039)      │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-Machines: VM 1, VM 2 and a remote Mac mini (the model server, D-015); the Mac mini is outside Compose. Claude through Anthropic's API is an optional paid fallback when the Mac mini is down (D-039).
+Machines: one VM, VM 1, runs every Compose service (D-040); a remote Mac mini hosts the model server (D-015) outside Compose. Claude through Anthropic's API is an optional paid fallback when the Mac mini is down (D-039).
 
 Flows (from the diagram):
 1. **Submit.** The client sends menu data (url + client). Validate checks that it is a valid menu. Extract reads HTML (single or multi page), PDF or image. Store keeps the snapshot or file and the thumbnail, and inserts or updates the metadata in the database. The submit call is asynchronous (job id; status `pending`, `processed` or `refused`, D-018). When processed, the client gets "menu link processed": menu url, snapshot and thumbnail data. Processed menus go live automatically.
@@ -45,7 +42,7 @@ Flows (from the diagram):
 | Search | `api/internal/search/` | Go | Query, filters, sorts, geocoding interface |
 | Store | `api/internal/store/` | Go | Database access, file storage interface |
 | Contract | `api/openapi.yaml` | YAML | Source of truth for the API (D-012) |
-| Deploy | `deploy/` | Compose | Compose and env files for both VMs, dev stack |
+| Deploy | `deploy/` | Compose | Compose file and env file for VM 1, dev stack (D-040) |
 
 Folder names are a proposal; the Phase 0 spec fixes them.
 
@@ -76,7 +73,7 @@ The ingest spec and the search spec finalize this.
 | P2 Search and browse | Search, filters, sorts, Near me, cards, menu page | Anonymous search on phone and desktop; first page under 1 s |
 | P3 Accounts | Google sign-in, submit form, favorites, ratings | Writes refused without a session; review sort works |
 | P4 Administration | Admin role, featured, hide | Only admins can feature or hide |
-| P5 Deploy | Two-VM compose, TLS, logs, backups, Claude fallback (D-039), guide | Two empty VMs set up from the README; restore shown |
+| P5 Deploy | One-VM compose (D-040), TLS, logs, backups, Claude fallback (D-039), guide | An empty VM set up from the README; restore shown |
 
 ## 5. Testing approach
 

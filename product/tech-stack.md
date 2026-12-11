@@ -1,6 +1,6 @@
 # menu.stream — Tech Stack
 
-Machines (D-009, D-015): VM 1 and VM 2 with 8 Intel CPUs, 24 GB RAM and 100 GB disk each; a Mac mini M1 with 16 GB for the model. Languages are decided (D-008); everything marked Proposed or Open needs the user's OK or its own decision. First markets (D-014, D-028): Turkey, EU, US and Canada, Australia; Asian languages are out of scope for now.
+Machines (D-009, D-015, D-040): one VM (VM 1) with 8 Intel CPUs, 24 GB RAM and 100 GB disk runs every Compose service; a Mac mini M1 with 16 GB for the model. Languages are decided (D-008); everything marked Proposed or Open needs the user's OK or its own decision. First markets (D-014, D-028): Turkey, EU, US and Canada, Australia; Asian languages are out of scope for now.
 Reasons are in `decisions.md`.
 
 Last updated: 2026-12-11
@@ -14,7 +14,7 @@ Last updated: 2026-12-11
 | Database | PostgreSQL | Accepted (D-013, D-028, D-033) | Full-text search with the `simple` config, `unaccent` and `pg_trgm`; distance by coordinates; also the job queue and sessions |
 | API contract | OpenAPI | Accepted (D-012) | Generated TypeScript types |
 | License | MIT; public repository | Accepted (D-020) | Never commit secrets; the repo holds only `.env.example` templates |
-| Deployment | Docker Compose on two VMs | Accepted (D-009) | See the layout below |
+| Deployment | Docker Compose on one VM | Accepted (D-009, D-040) | See the layout below |
 | Sign-in | Google (OAuth / OpenID Connect) | Accepted (D-004) | Opaque session token in PostgreSQL, `__Host-session` cookie, Origin check (D-032); admins in an `admins` table (D-031); other providers later |
 | Extraction model | Any OpenAI-compatible server | Accepted (D-003, D-015) | Mac mini M1 16 GB; hosted API for development; model chosen by test in the ingest spec; first candidate Qwen2.5-VL-7B (4-bit), also Gemma 3 12B; server llama.cpp `llama-server` first (D-015, not binding); paid fallback: Claude Haiku, then Sonnet, through Anthropic's API when the Mac mini is down (D-039) |
 
@@ -25,18 +25,17 @@ Last updated: 2026-12-11
 | Reverse proxy | VM 1 | Caddy (D-023): TLS, routing (`/api` to the API with the prefix stripped, D-026; everything else to the static web build, D-024), security headers; routes the snapshot subdomain to the API with a strict CSP; no artifact cache (D-025) |
 | Web app | VM 1 | The responsive UI |
 | API | VM 1 | Reached by the browser at `/api` on the same domain; search, accounts, favorites, ratings, admin, submit endpoint; streams snapshots, files and thumbnails with a menu check per request (D-025) |
-| Database | VM 2 | Menus, metadata, users, ratings, favorites |
-| Storage | VM 2 | Snapshots, files, thumbnails on local disk behind a `Storage` interface; only the latest snapshot per URL (D-016) |
-| Storage service | VM 2 | Serves the `Storage` interface over HTTP to the API on VM 1 over Tailscale (D-027, D-034); the only process touching the storage folder (D-027) |
-| Ingest worker | VM 2 | Fetch (D-011), validate, extract, store, thumbnail |
-| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015); reached by VM 2 over Tailscale (D-034) |
+| Database | VM 1 | Menus, metadata, users, ratings, favorites |
+| Storage | VM 1 | Snapshots, files, thumbnails on VM 1's local disk behind a `Storage` interface; only the latest snapshot per URL; no storage service (D-016, D-040) |
+| Ingest worker | VM 1 | Fetch (D-011), validate, extract, store, thumbnail |
+| Model server | Mac mini | OpenAI-compatible, for extraction; runs natively on macOS (D-015); reached by the worker on VM 1 over Tailscale (D-034, D-040) |
 
 ## External services
 
 | Service | Used by | Job |
 | --- | --- | --- |
-| Grafana Cloud (free tier, EU region) | Grafana Alloy agents on VM 1 and VM 2 | Logs, metrics, synthetic checks and alerts (D-037) |
-| Anthropic API (Claude Haiku, Sonnet) | Ingest worker on VM 2 | Paid extraction fallback when the Mac mini has been down for 1 hour; off by default; capped spend (D-039) |
+| Grafana Cloud (free tier, EU region) | Grafana Alloy agent on VM 1 | Logs, metrics, synthetic checks and alerts (D-037, D-040) |
+| Anthropic API (Claude Haiku, Sonnet) | Ingest worker on VM 1 | Paid extraction fallback when the Mac mini has been down for 1 hour; off by default; capped spend (D-039) |
 
 ## Ingest pipeline (from the diagram)
 
@@ -94,5 +93,5 @@ Gates: all of the above fail the build (vulnerabilities at high or critical), ex
 | Search rate limit | 60 per minute per IP (D-036) |
 | Session lifetime | 14 days idle, 60 days absolute (D-032) |
 | Log retention | 14 days (D-029, D-037) |
-| Disk budget | About 25 GB for 100k menus on VM 2's 100 GB disk |
+| Disk budget | About 25 GB for 100k menus on VM 1's 100 GB disk (D-016, D-040) |
 | Price category thresholds | Per currency, in configuration (D-015) |

@@ -2,7 +2,7 @@
 
 The rules every feature must follow. A feature's `plan.md` must pass the constitution check below before tasks are written. Changing an article needs a new entry in `decisions.md` that says why.
 
-Version 1.1 · Ratified 2026-12-08 · Amended 2026-12-08 (Article VI: the model host, D-015)
+Version 1.2 · Ratified 2026-12-08 · Amended 2026-12-08 (Article VI: the model host, D-015) · Amended 2026-12-11 (Article VI: one VM, D-040)
 
 ---
 
@@ -29,7 +29,7 @@ Extraction may use a model only through an OpenAI-compatible API, with the base 
 *Source: D-003*
 
 ### VI. One simple deployment
-The system runs as Docker Compose on two VMs: a web VM and a data and workers VM. The model server runs on a separate Mac mini, reached over a private network with an API key. No other orchestrator in v0.1. Every service has a health check and its configuration comes from environment variables.
+The system runs as Docker Compose on one VM. The model server runs on a separate Mac mini, reached over a private network with an API key. No other orchestrator in v0.1. Every service has a health check and its configuration comes from environment variables.
 *Source: D-009*
 
 ### VII. Secrets stay out of the repo
@@ -59,7 +59,7 @@ Every acceptance criterion is covered by a test or a manual check listed in `tas
 | III | Does every fetch of a user URL go through the one fetcher? | |
 | IV | Is fetched content parsed, escaped and never run? | |
 | V | Is model use behind the OpenAI-compatible interface, with output validated? | |
-| VI | Does it fit two VMs with Docker Compose? | |
+| VI | Does it fit one VM with Docker Compose? | |
 | VII | Are secrets outside the repo and the logs? | |
 | VIII | Is location used only on the user's action? | |
 | IX | Is the API contract updated? | |

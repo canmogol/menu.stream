@@ -5,7 +5,7 @@ High-level user stories for stakeholders. Each story names who it serves, what t
 Priority: **MVP** = needed for v0.1 · **Later** = after v0.1.
 Phase refers to `product/roadmap.md`.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ---
 
@@ -68,7 +68,7 @@ Last updated: 2026-12-10
 
 | ID | Story | Acceptance (high level) | Priority | Phase |
 | --- | --- | --- | --- | --- |
-| US-5.1 | As the operator, I want to deploy with Docker Compose on two VMs, so setup is simple. | Web VM and data/workers VM each start from one compose file and one env file | MVP | P0, P5 |
+| US-5.1 | As the operator, I want to deploy with Docker Compose on one VM, so setup is simple. | VM 1 starts from one compose file and one env file (D-040) | MVP | P0, P5 |
 | US-5.2 | As the operator, I want health checks and logs, so I can see when something is down. | Every service has a health endpoint; structured logs | MVP | P5 |
 | US-5.3 | As the operator, I want database and snapshot backups, so I can recover. | A documented, tested backup and restore | MVP | P5 |
 | US-5.4 | As a contributor, I want to start the whole system locally with one command. | Compose file for development | MVP | P0 |
