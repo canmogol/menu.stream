@@ -1,0 +1,76 @@
+# Development stack (spec 001, AC-06, AC-07): web (Caddy and the static export), api, db.
+# Start it with: docker compose up --build --wait
+# Two networks (D-040): edge (web, api) and data (api, db), so Caddy cannot reach the database.
+# Only web publishes a port, on 127.0.0.1.
+
+services:
+  db:
+    # postgres:19-alpine (PostgreSQL 19.0).
+    # Tag and digest from the Docker Hub registry API (registry-1.docker.io, library/postgres), 2026-12-12.
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    environment:
+      POSTGRES_USER: menustream
+      POSTGRES_DB: menustream
+      # DEVELOPMENT ONLY: a fixed password for the dev stack, not a secret. The database has no
+      # published port and sits only on the data network. Production reads it from an env file (Phase 5).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-not-secret}
+    volumes:
+      # PostgreSQL 18+ images keep the data under /var/lib/postgresql (PGDATA /var/lib/postgresql/19/docker).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "menustream", "-d", "menustream"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - data
+
+  api:
+    build:
+      context: api
+    environment:
+      PORT: "8080"
+      # Passed for later specs; the API does not read it yet. DEVELOPMENT ONLY password, as for db.
+      # A password with URL special characters (@ / : ? #) must be percent-encoded here.
+      DATABASE_URL: postgres://menustream:${POSTGRES_PASSWORD:-dev-only-not-secret}@db:5432/menustream?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - edge
+      - data
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      # Caddy site address; a port-only address serves plain HTTP (deploy/caddy/Caddyfile).
+      SITE_ADDRESS: ${SITE_ADDRESS:-:8080}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - edge
+
+networks:
+  edge:
+  data:
+
+volumes:
+  db-data:

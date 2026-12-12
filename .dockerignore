@@ -1,0 +1,15 @@
+# Keeps the build context small; the web image needs only web/ and deploy/caddy/.
+**/node_modules
+**/.next
+**/out
+**/coverage
+.git
+.jharness
+.github
+.env
+.env.*
+**/*.md
+api
+docs
+product
+specs

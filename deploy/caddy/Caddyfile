@@ -1,0 +1,48 @@
+# Caddy config for development and production (D-023): same routing in both.
+# SITE_ADDRESS is the site address; a port-only address (the :8080 default) serves plain HTTP.
+# No Content-Security-Policy yet: the site CSP comes with spec 008, the snapshot CSP with D-016.
+{$SITE_ADDRESS::8080} {
+	# On every response (D-023). The error route below sets them again.
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# /api/x -> api:8080/x (D-026)
+	handle_path /api/* {
+		reverse_proxy api:8080
+	}
+
+	# The static export (D-024)
+	handle {
+		root * /srv
+
+		# Pages and everything else must be revalidated; hashed build files never change.
+		@revalidate {
+			not path /_next/static/*
+		}
+		header @revalidate Cache-Control "no-cache"
+		@immutable path /_next/static/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	# Unknown paths get the exported 404 page, with status 404
+	handle_errors {
+		@notfound expression {err.status_code} == 404
+		handle @notfound {
+			root * /srv
+			header {
+				X-Content-Type-Options nosniff
+				Referrer-Policy strict-origin-when-cross-origin
+				Cache-Control "no-cache"
+			}
+			rewrite * /404.html
+			file_server {
+				status 404
+			}
+		}
+	}
+}

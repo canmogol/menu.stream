@@ -30,14 +30,16 @@ Spec: `spec.md` · Status: In progress · Created: 2026-12-11
   - `handle`: `root * /srv`, `try_files {path} {path}.html {path}/index.html`, `file_server`, and `handle_errors` 404 → `/404.html`.
   - Headers: `/_next/static/*` immutable for a year; `*.html` and `/` `no-cache`; `nosniff` and `Referrer-Policy` on every response. No CSP yet: a Next.js export uses inline scripts, so the site CSP (hashes or nonces) is chosen in spec 008, and the strict snapshot CSP comes with the snapshot work (D-016).
   - Image: `node` build stage runs `npm ci` and `npm run build`; final stage `caddy` (pinned) copies `web/out` to `/srv` and the Caddyfile to `/etc/caddy/Caddyfile`. Health check: `wget -qO- http://127.0.0.1:8080/` (the Caddy image has BusyBox).
+  - The web image runs Caddy as a non-root user (UID 1000, owner of `/config` and `/data`), D-040.
 - **Compose (AC-06, AC-07).**
   - `db`: `postgres` pinned major (the current one at implementation), named volume, `pg_isready` health check, no published port. `POSTGRES_PASSWORD` defaults to `dev-only-not-secret` through `${POSTGRES_PASSWORD:-dev-only-not-secret}`; a comment says it is for development only.
   - `api`: built from `api/`, `PORT=8080`, `DATABASE_URL` passed (unused until a spec needs it), `depends_on: db: condition: service_healthy`.
   - `web`: built from the root with `web/Dockerfile`, published on `127.0.0.1:${WEB_PORT:-8080}:8080`, `depends_on: api: condition: service_healthy`.
+  - Two networks: `edge` (`web`, `api`) and `data` (`api`, `db`), so Caddy cannot reach the database (D-040). `web` is not on `data`; `db` is not on `edge`.
   - `.env.example`: `WEB_PORT`, `POSTGRES_PASSWORD`, `SITE_ADDRESS`, with comments. `.gitignore` already ignores `.env` and keeps `.env.example`.
 - **Linters (AC-08, AC-09).**
   - `api/.golangci.yml` (golangci-lint v2 format): linters `errcheck`, `gosec`, `govet`, `revive`, `staticcheck`; formatters `gofmt`, `goimports` with the module as local prefix.
-  - Go version: the current stable release at implementation, in `go.mod` (`go` and `toolchain` lines) and read by CI through `go-version-file`.
+  - Go version: the current stable release at implementation, in the `go` line of `go.mod` only, read by CI through `go-version-file`. No `toolchain` line: Go drops one equal to the `go` line, and the read-only `go build` then fails (seen in T010).
 - **CI (AC-10).**
   - Actions pinned by full commit SHA with the version in a comment.
   - `go` job: `actions/setup-go`, `go mod verify`, `go mod tidy` then `git diff --exit-code`, `golangci-lint` (pinned through its action), `go vet ./...`, `go test -race -coverprofile`; `go tool cover -func` total written to `$GITHUB_STEP_SUMMARY`.
