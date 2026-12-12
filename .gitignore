@@ -159,3 +159,11 @@ vite.config.ts.timestamp-*
 # Local Go workspace (lets tools at the repo root reach api/)
 go.work
 go.work.sum
+
+# Local npm wrapper (lets tools at the repo root reach web/)
+/package.json
+/package-lock.json
+/node_modules
+
+# Next.js generated types
+next-env.d.ts
