@@ -18,7 +18,7 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 
 ## Group 3 — Caddy and Compose
 
-- [ ] T007 `deploy/caddy/Caddyfile`: site address from env, `/api` stripped to the API, static files, 404 page, cache and security headers (AC-05)
+- [x] T007 `deploy/caddy/Caddyfile`: site address from env, `/api` stripped to the API, static files, 404 page, cache and security headers (AC-05)
 - [ ] T008 `web/Dockerfile`: Node build stage, Caddy final stage with the export and the Caddyfile, health check (AC-05)
 - [ ] T009 `compose.yaml` with `web`, `api`, `db`, health checks, only `web` published on `127.0.0.1`; `.env.example` (AC-06, AC-07)
 - [ ] T010 Fresh clone: `docker compose up --build --wait`; check `/`, `/api/healthz`, `/api/nope`, `/nope` and the response headers (AC-05, AC-06)
