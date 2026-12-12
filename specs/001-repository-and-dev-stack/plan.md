@@ -39,7 +39,7 @@ Spec: `spec.md` · Status: In progress · Created: 2026-12-11
   - `.env.example`: `WEB_PORT`, `POSTGRES_PASSWORD`, `SITE_ADDRESS`, with comments. `.gitignore` already ignores `.env` and keeps `.env.example`.
 - **Linters (AC-08, AC-09).**
   - `api/.golangci.yml` (golangci-lint v2 format): linters `errcheck`, `gosec`, `govet`, `revive`, `staticcheck`; formatters `gofmt`, `goimports` with the module as local prefix.
-  - Go version: the current stable release at implementation, in the `go` line of `go.mod` only, read by CI through `go-version-file`. No `toolchain` line: Go drops one equal to the `go` line, and the read-only `go build` then fails (seen in T010; fixed in 910cbb2).
+  - Go version: the current stable release at implementation, in the `go` line of `go.mod` only, read by CI through `go-version-file`. No `toolchain` line: Go drops one equal to the `go` line, and the read-only `go build` then fails (seen in T010).
 - **CI (AC-10).**
   - Actions pinned by full commit SHA with the version in a comment.
   - `go` job: `actions/setup-go`, `go mod verify`, `go mod tidy` then `git diff --exit-code`, `golangci-lint` (pinned through its action), `go vet ./...`, `go test -race -coverprofile`; `go tool cover -func` total written to `$GITHUB_STEP_SUMMARY`.
