@@ -34,6 +34,7 @@ Spec: `spec.md` · Status: In progress · Created: 2026-12-11
   - `db`: `postgres` pinned major (the current one at implementation), named volume, `pg_isready` health check, no published port. `POSTGRES_PASSWORD` defaults to `dev-only-not-secret` through `${POSTGRES_PASSWORD:-dev-only-not-secret}`; a comment says it is for development only.
   - `api`: built from `api/`, `PORT=8080`, `DATABASE_URL` passed (unused until a spec needs it), `depends_on: db: condition: service_healthy`.
   - `web`: built from the root with `web/Dockerfile`, published on `127.0.0.1:${WEB_PORT:-8080}:8080`, `depends_on: api: condition: service_healthy`.
+  - Two networks: `edge` (`web`, `api`) and `data` (`api`, `db`), so Caddy cannot reach the database (D-040). `web` is not on `data`; `db` is not on `edge`.
   - `.env.example`: `WEB_PORT`, `POSTGRES_PASSWORD`, `SITE_ADDRESS`, with comments. `.gitignore` already ignores `.env` and keeps `.env.example`.
 - **Linters (AC-08, AC-09).**
   - `api/.golangci.yml` (golangci-lint v2 format): linters `errcheck`, `gosec`, `govet`, `revive`, `staticcheck`; formatters `gofmt`, `goimports` with the module as local prefix.
