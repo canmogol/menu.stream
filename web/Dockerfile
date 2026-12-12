@@ -16,5 +16,12 @@ RUN npm run build
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/web/out /srv
+# Run Caddy as a non-root user (D-040). The official image creates no user; it sets
+# cap_net_bind_service on /usr/bin/caddy and makes /config/caddy and /data/caddy 1777.
+# Port 8080 needs no capability.
+RUN addgroup -g 1000 caddy \
+ && adduser -D -H -u 1000 -G caddy -s /sbin/nologin caddy \
+ && chown -R caddy:caddy /config /data
+USER caddy
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 CMD ["wget", "-qO-", "http://127.0.0.1:8080/"]

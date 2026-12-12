@@ -30,6 +30,7 @@ Spec: `spec.md` · Status: In progress · Created: 2026-12-11
   - `handle`: `root * /srv`, `try_files {path} {path}.html {path}/index.html`, `file_server`, and `handle_errors` 404 → `/404.html`.
   - Headers: `/_next/static/*` immutable for a year; `*.html` and `/` `no-cache`; `nosniff` and `Referrer-Policy` on every response. No CSP yet: a Next.js export uses inline scripts, so the site CSP (hashes or nonces) is chosen in spec 008, and the strict snapshot CSP comes with the snapshot work (D-016).
   - Image: `node` build stage runs `npm ci` and `npm run build`; final stage `caddy` (pinned) copies `web/out` to `/srv` and the Caddyfile to `/etc/caddy/Caddyfile`. Health check: `wget -qO- http://127.0.0.1:8080/` (the Caddy image has BusyBox).
+  - The web image runs Caddy as a non-root user (UID 1000, owner of `/config` and `/data`), D-040.
 - **Compose (AC-06, AC-07).**
   - `db`: `postgres` pinned major (the current one at implementation), named volume, `pg_isready` health check, no published port. `POSTGRES_PASSWORD` defaults to `dev-only-not-secret` through `${POSTGRES_PASSWORD:-dev-only-not-secret}`; a comment says it is for development only.
   - `api`: built from `api/`, `PORT=8080`, `DATABASE_URL` passed (unused until a spec needs it), `depends_on: db: condition: service_healthy`.
