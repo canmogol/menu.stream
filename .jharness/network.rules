@@ -6,3 +6,4 @@ allow sum.golang.org:443
 allow gcr.io:443
 allow auth.docker.io:443
 allow registry-1.docker.io:443
+allow nodejs.org:443
