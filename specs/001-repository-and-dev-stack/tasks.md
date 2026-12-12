@@ -6,9 +6,9 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 
 ## Group 1 — API
 
-- [ ] T001 Go module, `cmd/api`, `internal/httpserver`: config from env, JSON logging middleware with request id, `/healthz`, 404, graceful shutdown (AC-01, AC-02)
-- [ ] T002 Tests for `/healthz`, the 404 and the log line (request id, no query string) (AC-02)
-- [ ] T003 `api healthcheck` mode; `api/Dockerfile` on distroless non-root, base images pinned by digest (AC-03)
+- [x] T001 Go module, `cmd/api`, `internal/httpserver`: config from env, JSON logging middleware with request id, `/healthz`, 404, graceful shutdown (AC-01, AC-02)
+- [x] T002 Tests for `/healthz`, the 404 and the log line (request id, no query string) (AC-02)
+- [x] T003 `api healthcheck` mode; `api/Dockerfile` on distroless non-root, base images pinned by digest (AC-03)
 - [ ] T004 `api/.golangci.yml`; fix findings; `go mod verify` and tidy clean (AC-08)
 
 ## Group 2 — Web
