@@ -13,8 +13,8 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 
 ## Group 2 — Web
 
-- [ ] T005 [P] Next.js app with strict TypeScript, static export, placeholder page and 404 page, `engines`, `.nvmrc`, `package-lock.json` (AC-01, AC-04)
-- [ ] T006 [P] ESLint (typescript-eslint type-aware, `eslint-plugin-security`), Prettier, Vitest test of the home page; the npm scripts (AC-04, AC-09)
+- [x] T005 [P] Next.js app with strict TypeScript, static export, placeholder page and 404 page, `engines`, `.nvmrc`, `package-lock.json` (AC-01, AC-04)
+- [x] T006 [P] ESLint (typescript-eslint type-aware, `eslint-plugin-security`), Prettier, Vitest test of the home page; the npm scripts (AC-04, AC-09)
 
 ## Group 3 — Caddy and Compose
 
