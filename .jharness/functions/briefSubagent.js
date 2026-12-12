@@ -1,4 +1,4 @@
-// Spawns a subagent with the repo context, AGENTS-RULES.md and the saved functions prepended to task; opts: model, maxSteps, mode; opts.agent sends the task to that idle agent with api.messageAgent instead of spawning. Returns {agent, status, steps, reply, error}.
+// Spawns a subagent with the repo context, AGENTS-RULES.md and the saved functions prepended to task; opts: model, maxSteps, mode, background, role (a custom agent from api.customAgents(), using its own model and limits unless given); opts.agent sends the task to that idle agent with api.messageAgent instead of spawning. Returns {agent, status, steps, reply, error}.
 function briefSubagent(task, opts) {
   var o = opts || {};
   if (o.agent) {
@@ -10,8 +10,11 @@ function briefSubagent(task, opts) {
     'Rules from the user (AGENTS-RULES.md), follow them:\n---\n' + api.readFile('AGENTS-RULES.md') + '\n---\n\n' +
     'Saved functions you can call in any block as fn.NAME(...); use them instead of rewriting the same code:\n' + fns + '\n\n' +
     'Notes: api.git show output is cut at 30,000 characters (fn.showFull throws instead); read large files with api.readFile. Files in .jharness/functions/ are refused to file calls: change a function with api.saveFunction, remove one with api.deleteFunction.\n\n';
-  var req = {task: head + task, model: o.model || 'sonnet', maxSteps: o.maxSteps || 20};
+  var req = {task: head + task};
+  if (o.role) { req.agent = o.role; if (o.model) req.model = o.model; if (o.maxSteps) req.maxSteps = o.maxSteps; }
+  else { req.model = o.model || 'sonnet'; req.maxSteps = o.maxSteps || 20; }
   if (o.mode) req.mode = o.mode;
+  if (o.background) req.background = true;
   var r = JSON.parse(api.spawnAgent(req));
   return {agent: r.agent, status: r.status, steps: r.steps, reply: r.reply, error: r.error};
 }
