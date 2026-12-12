@@ -1,6 +1,6 @@
 # Spec 001 — Repository and dev stack
 
-Status: Draft · Phase: P0 Foundations · Created: 2026-12-11
+Status: In progress · Phase: P0 Foundations · Created: 2026-12-11
 
 ## Summary
 
