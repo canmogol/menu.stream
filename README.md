@@ -52,6 +52,29 @@ Docs only; no code yet. Decisions D-001 to D-041 are accepted. Spec 001 (reposit
 | [docs/gates/TEMPLATE.md](docs/gates/TEMPLATE.md) | The record of a phase gate run; copy it to `docs/gates/pN-gate.md` |
 | [docs/security-suites.md](docs/security-suites.md) | Prompt-injection cases (`INJ-NN`) for the extraction model |
 
+## Reading the logs
+
+The API writes one JSON line per request and event to stdout (D-037). To read them as `key=value` lines, pipe them through [`jq`](https://jqlang.org/):
+
+```sh
+# The API on its own (from api/)
+go run ./cmd/api | jq -rR '(fromjson? | to_entries | map("\(.key)=\(.value)") | join(" ")) // .'
+
+# The dev stack (once compose.yaml exists); --no-log-prefix drops the "api-1  | " prefix
+docker compose logs -f --no-log-prefix api | jq -rR '(fromjson? | to_entries | map("\(.key)=\(.value)") | join(" ")) // .'
+
+# Only errors
+docker compose logs --no-log-prefix api | jq -cR 'fromjson? | select(.level == "ERROR")'
+```
+
+A request line then reads:
+
+```
+time=2026-12-12T15:10:02Z level=INFO msg=request method=GET path=/healthz status=200 duration_ms=0.41 request_id=9f2c...
+```
+
+Lines that aren't JSON pass through unchanged.
+
 ## License
 
 The source code is under the [MIT License](LICENSE) (D-020).
