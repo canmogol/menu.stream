@@ -9,6 +9,7 @@ function briefSubagent(task, opts) {
   var head = 'You work in the git repo menu.stream (GitHub: canmogol/menu.stream). Use only the api object, by writing js code blocks as your instructions describe.\n\n' +
     'Rules from the user (AGENTS-RULES.md), follow them:\n---\n' + api.readFile('AGENTS-RULES.md') + '\n---\n\n' +
     'Saved functions you can call in any block as fn.NAME(...); use them instead of rewriting the same code:\n' + fns + '\n\n' +
+    'Reply format: each step is exactly one fenced code block, opened by ```js on its own line and closed by ```; no tags (such as <invoke>) or other wrappers around it, and no second block. Your final answer is plain text with no code block.\n\n' +
     'Notes: api.git show output is cut at 30,000 characters (fn.showFull throws instead); read large files with api.readFile. Files in .jharness/functions/ are refused to file calls: change a function with api.saveFunction, remove one with api.deleteFunction.\n\n';
   var req = {task: head + task};
   if (o.role) { req.agent = o.role; if (o.model) req.model = o.model; if (o.maxSteps) req.maxSteps = o.maxSteps; }
