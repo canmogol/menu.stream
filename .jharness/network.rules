@@ -8,3 +8,4 @@ allow auth.docker.io:443
 allow registry-1.docker.io:443
 allow nodejs.org:443
 allow raw.githubusercontent.com:443
+allow release-assets.githubusercontent.com:443
