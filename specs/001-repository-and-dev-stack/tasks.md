@@ -25,11 +25,11 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 
 ## Group 4 — CI
 
-- [ ] T011 `.github/workflows/ci.yml`: triggers, pinned actions, permissions, concurrency, timeouts, `paths-ignore` (AC-10)
-- [ ] T012 [P] `go` job with coverage in the job summary (AC-08, AC-10)
-- [ ] T013 [P] `web` job (AC-09, AC-10)
-- [ ] T014 [P] `lint` job: actionlint with SHA-256 check (AC-10)
-- [ ] T015 [P] `e2e` job: compose up, URL checks, logs on failure, `down -v` (AC-06, AC-10)
+- [x] T011 `.github/workflows/ci.yml`: triggers, pinned actions, permissions, concurrency, timeouts, `paths-ignore` (AC-10)
+- [x] T012 [P] `go` job with coverage in the job summary (AC-08, AC-10)
+- [x] T013 [P] `web` job (AC-09, AC-10)
+- [x] T014 [P] `lint` job: actionlint with SHA-256 check (AC-10)
+- [x] T015 [P] `e2e` job: compose up, URL checks, logs on failure, `down -v` (AC-06, AC-10)
 
 ## Group 5 — Docs and checks
 
