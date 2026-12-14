@@ -23,9 +23,12 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
+        shell: bash
         working-directory: api
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: api/go.mod
@@ -39,6 +42,7 @@ jobs:
         run: |
           go mod tidy
           git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
       - name: golangci-lint (linters and gofmt/goimports formatters)
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
@@ -58,15 +62,18 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
+        shell: bash
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
@@ -76,15 +83,20 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
     env:
       ACTIONLINT_VERSION: "1.7.12"
       # SHA-256 of actionlint_1.7.12_linux_amd64.tar.gz (GitHub release asset digest).
       ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Download actionlint
         run: |
-          curl -fsSL -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --max-time 60 -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
           tar -xzf actionlint.tar.gz actionlint
       - name: Run actionlint
@@ -93,20 +105,36 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Start the stack
         run: docker compose up --build --wait --wait-timeout 180
       - name: Check the URLs
         run: |
-          page=$(curl -fsS http://localhost:8080/)
+          page=$(curl -fsS --max-time 10 http://localhost:8080/)
           echo "$page" | grep -F "menu.stream" > /dev/null
-          health=$(curl -fsS http://localhost:8080/api/healthz)
+          health=$(curl -fsS --max-time 10 http://localhost:8080/api/healthz)
           test "$health" = '{"status":"ok"}'
-          api_404=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/nope)
+          api_404=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' http://localhost:8080/api/nope)
           test "$api_404" = "404"
-          web_404=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nope)
+          web_404=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' http://localhost:8080/nope)
           test "$web_404" = "404"
+      - name: Check the headers
+        run: |
+          headers=$(curl -sS -D - -o /dev/null --max-time 10 http://localhost:8080/ | tr -d '\r')
+          grep -iqx 'x-content-type-options: nosniff' <<< "$headers"
+          grep -iqx 'referrer-policy: strict-origin-when-cross-origin' <<< "$headers"
+          grep -iqx 'cache-control: no-cache' <<< "$headers"
+          page=$(curl -fsS --max-time 10 http://localhost:8080/)
+          asset=$(grep -o '/_next/static/[^"]*' <<< "$page" | sed -n '1p')
+          test -n "$asset" || { echo "no /_next/static/ asset in the home page"; exit 1; }
+          asset_headers=$(curl -fsS -D - -o /dev/null --max-time 10 "http://localhost:8080$asset" | tr -d '\r')
+          grep -iqx 'cache-control: public, max-age=31536000, immutable' <<< "$asset_headers"
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color
