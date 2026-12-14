@@ -10,6 +10,7 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 - [x] T002 Tests for `/healthz`, the 404 and the log line (request id, no query string) (AC-02)
 - [x] T003 `api healthcheck` mode; `api/Dockerfile` on distroless non-root, base images pinned by digest (AC-03)
 - [x] T004 `api/.golangci.yml`; fix findings; `go mod verify` and tidy clean (AC-08)
+- [x] T019 Debug log line in `/healthz` and its test (AC-02)
 
 ## Group 2 — Web
 
@@ -42,7 +43,7 @@ Format: `- [ ] T### [P] description (AC-xx)`. `[P]` = can run in parallel with o
 | AC | Tasks | Proof |
 | --- | --- | --- |
 | AC-01 | T001, T005, T017 | Review of the tree |
-| AC-02 | T001, T002 | Go tests |
+| AC-02 | T001, T002, T019 | Go tests |
 | AC-03 | T003, T015 | Compose health check in `e2e` |
 | AC-04 | T005, T006, T013 | `web` job |
 | AC-05 | T007, T008, T010, T015 | `e2e` URL and header checks |
