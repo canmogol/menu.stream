@@ -140,3 +140,41 @@ func TestLogLine(t *testing.T) {
 		}
 	}
 }
+
+// TestHealthzDebugLine checks that a debug-level logger also gets one "healthz" line.
+func TestHealthzDebugLine(t *testing.T) {
+	var logs bytes.Buffer
+	opts := &slog.HandlerOptions{Level: slog.LevelDebug}
+	handler := httpserver.New(slog.New(slog.NewJSONHandler(&logs, opts)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil)
+	handler.ServeHTTP(httptest.NewRecorder(), req)
+
+	var healthzLines, requestLines int
+	for _, line := range strings.Split(strings.TrimSpace(logs.String()), "\n") {
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("log line is not JSON: %v: %q", err, line)
+		}
+		switch entry["msg"] {
+		case "healthz":
+			healthzLines++
+			if entry["level"] != "DEBUG" {
+				t.Errorf("healthz level = %v, want DEBUG", entry["level"])
+			}
+			if entry["status"] != "ok" {
+				t.Errorf("healthz status = %v, want ok", entry["status"])
+			}
+			if len(entry) != 4 { // time, level, msg, status
+				t.Errorf("healthz line has extra attributes: %v", entry)
+			}
+		case "request":
+			requestLines++
+		}
+	}
+	if healthzLines != 1 {
+		t.Errorf("healthz lines = %d, want 1: %q", healthzLines, logs.String())
+	}
+	if requestLines != 1 {
+		t.Errorf("request lines = %d, want 1: %q", requestLines, logs.String())
+	}
+}
