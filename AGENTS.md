@@ -38,17 +38,17 @@ Do not write status into this file; it goes stale.
 
 ## Repo layout
 
-Planned folders, from `product/plan.md` section 2 and spec 001 (AC-01):
+Folders, from `product/plan.md` section 2 and spec 001 (AC-01):
 
 | Path | Holds |
 | --- | --- |
 | `web/` | Web app (TypeScript, Next.js) |
-| `api/` | API (Go); entry point `api/cmd/api`; later `api/internal/{fetch,ingest,search,store}/` and `api/openapi.yaml` |
+| `api/` | API (Go); entry point `api/cmd/api`; `api/internal/httpserver/`; later `api/internal/{fetch,ingest,search,store}/` and `api/openapi.yaml` |
 | `deploy/caddy/` | The Caddy config for dev and production |
 | `compose.yaml` | The dev stack (root) |
 | `.github/workflows/` | CI |
 
-Until spec 001 lands, only docs exist. Commands go in `README.md` once spec 001 adds them (AC-11).
+Commands to start the stack and run the checks are in `README.md`.
 
 ## How work is done
 
