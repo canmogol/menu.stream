@@ -33,18 +33,19 @@ Flows (from the diagram):
 
 ## 2. Modules
 
-| Module | Folder (planned) | Language | Responsibility |
+| Module | Folder | Language | Responsibility |
 | --- | --- | --- | --- |
 | Web app | `web/` | TypeScript | Search UI, filters, sort, cards, menu page, account menu, submit form |
 | API | `api/` | Go | HTTP endpoints, sessions, authorization, OpenAPI contract |
+| HTTP server | `api/cmd/api/`, `api/internal/httpserver/` | Go | Entry point; router, request id and logging middleware, `/healthz` |
 | Fetcher | `api/internal/fetch/` | Go | The one hardened URL fetcher (D-011) |
 | Ingest | `api/internal/ingest/` | Go | Validate, extract, store, thumbnail; job queue |
 | Search | `api/internal/search/` | Go | Query, filters, sorts, geocoding interface |
 | Store | `api/internal/store/` | Go | Database access, file storage interface |
 | Contract | `api/openapi.yaml` | YAML | Source of truth for the API (D-012) |
-| Deploy | `deploy/` | Compose | Compose file and env file for VM 1, dev stack (D-040) |
+| Deploy | `deploy/caddy/`, `compose.yaml`, `.github/workflows/` | Caddyfile, Compose, YAML | Caddy config for dev and production, dev stack, CI; the Compose file and env file for VM 1 come in Phase 5 (D-040) |
 
-Folder names are a proposal; the Phase 0 spec fixes them.
+The folder names `web/`, `api/` (with `cmd/api` and `internal/httpserver`), `deploy/caddy/`, `compose.yaml` and `.github/workflows/` are fixed by spec 001 (AC-01). The other `api/internal/` folders and `api/openapi.yaml` are named by the specs that add them.
 
 ## 3. Data (first sketch)
 

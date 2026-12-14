@@ -3,14 +3,14 @@
 Features in build order. Each phase ends with a gate it must pass before the next starts. No dates are set yet.
 How each feature is specified is in `plan.md`; why each choice was made is in `decisions.md`.
 
-Last updated: 2026-12-11
+Last updated: 2026-12-13
 
 ---
 
 ## Phase 0 — Foundations
 
-- [ ] Connect the local folder to https://github.com/canmogol/menu.stream; MIT `LICENSE` file (D-020); README
-- [ ] Monorepo layout: `web/` (TypeScript), `api/` (Go), `deploy/` (Caddy config; production files later), and the dev `compose.yaml` at the root (spec 001)
+- [x] Connect the local folder to https://github.com/canmogol/menu.stream; MIT `LICENSE` file (D-020); README
+- [x] Monorepo layout: `web/` (TypeScript), `api/` (Go), `deploy/` (Caddy config; production files later), and the dev `compose.yaml` at the root (spec 001)
 - [ ] OpenAPI contract skeleton and generated client types (D-012)
 - [ ] Development Docker Compose: one command starts everything (US-5.4)
 - [ ] CI as in D-022: linters, `go vet`, `tsc`, tests, vulnerability scanners (`govulncheck`, `npm audit`, `osv-scanner`, Trivy), CodeQL, Dependabot; SonarQube Cloud (required); coverage report only (specs 001 and 009)
