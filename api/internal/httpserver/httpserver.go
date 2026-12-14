@@ -13,8 +13,7 @@ func New(logger *slog.Logger) http.Handler {
 	return requestID(accessLog(logger, mux))
 }
 
-// healthz returns the handler that answers 200 with {"status":"ok"}.
-// It also logs a debug line "healthz" with status=ok; at the default INFO level it logs nothing.
+// healthz returns the handler that answers 200 with {"status":"ok"} and logs a debug line.
 func healthz(logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		logger.LogAttrs(r.Context(), slog.LevelDebug, "healthz", slog.String("status", "ok"))
