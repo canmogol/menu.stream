@@ -1,0 +1,6 @@
+{
+  "description" : "Runs build, test, lint and format checks on the local Gemma model and reports PASS or FAIL; read-only.",
+  "model" : "gemma-4-E4B-it-MLX-4bit",
+  "tools" : [ "tool" ],
+  "maxSteps" : 3
+}

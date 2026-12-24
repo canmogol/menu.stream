@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - Linters: `golangci-lint` (`api/.golangci.yml`), ESLint with `eslint-plugin-security` and Prettier.
   - CI workflow (`.github/workflows/ci.yml`) with the `go`, `web`, `lint` and `e2e` jobs.
   - README with the local start, the prerequisites and the checks; `docs/manual-checks.md`.
+- Agent tooling (`.jharness/`): the `runner` agent for a local model, and the functions `check`, `showLines`, `runLocal` and `specStatus`.
 
 ### Changed
 
