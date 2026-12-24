@@ -94,6 +94,7 @@ Short and specific: tables for comparisons, numbered lists for steps, one idea p
 
 - `network.rules`: allows `github.com:443` and `api.github.com:443` (git and pull requests), `proxy.golang.org:443` (Go modules), `sum.golang.org:443` (Go checksum database), `registry.npmjs.org:443` (npm packages), `nodejs.org:443` (Node release index, to find the LTS version), `gcr.io:443`, `auth.docker.io:443` and `registry-1.docker.io:443` (base-image digests), `raw.githubusercontent.com:443` (official image Dockerfiles, such as docker-library/postgres and caddy-docker).
 - Custom agent `tester` (`agents/tester/`): runs the Go and npm tests and reports failures briefly; read-only, never edits code.
+- Custom agent `runner` (`agents/runner/`): reports builds, tests and lint on the local Gemma model. Start it only with `fn.runLocal("runner", 'fn.check("go")')`, never with a plain request or `fn.briefSubagent`. When you only need the result, call `fn.check` directly.
 - Saved functions are in `.jharness/functions/`; list them with `api.functions()` and change them only with `api.saveFunction`.
 - `api.saveFunction` writes the description as the file's first comment line; pass code without its own leading comment, or the line is doubled.
 - Send a follow-up on files an idle subagent already worked on to that agent: `fn.briefSubagent(task, {agent: "sub-N"})` sends it with `api.messageAgent`. Spawn a new one only when no idle agent fits, or when a smaller model is enough and the idle one carries a large context.
